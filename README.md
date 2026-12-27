@@ -1,6 +1,53 @@
-# Valorant Decision Review (working title)
+# vodreview.gg
 
 **Every coach tells you to think about why you died. This shows you.**
+
+A Valorant tool in progress. You upload a clip of your death. It shows what you did, why it got you killed, and what a pro did from the same spot.
+
+![Landing page with an example: what you did, why it got you killed, and what a pro did instead](docs/landing.png)
+
+## Demo
+
+![Drawn demo: a player leaves link alone, dies, and the reason appears](docs/demo.gif)
+
+This is a drawing, not a real round. In the app, your own clip plays up to the decision, then a real pro clip plays from its original video.
+
+## How it works
+
+1. **Read the clip.** Still images from the last 15 seconds go to Claude, Anthropic's AI. It fills in a fixed form: map, spot, spike, players alive, time left, and what the player did. It reads the clip twice, and anything the two reads disagree on stays blank.
+2. **Match a pro round.** Plain code, not AI, looks for a tagged pro round from the same spot with similar player counts. If there isn't one, it says so.
+3. **Show the difference.** Your clip, the reason, then the pro's choice.
+
+Pro rounds are tagged from public videos and checked by a person. AI can help draft the explanations, but none are shown until a person approves them.
+
+## Where it stands
+
+- Working on one computer: the landing page, the review page with two hand-entered examples, the matching, and the checks on the pro round data.
+- Four pro rounds are tagged, all Haven C retakes.
+- Not tested yet: how well the AI reads real clips. That test comes next, and it decides whether the idea holds up.
+- Not online yet.
+
+**Known limits.** A clip can't show comms, missed sounds, or what the player was thinking. Rounds have too many variables to say what would have won. The goal is smaller: point out one avoidable mistake and show how a pro handled the same spot.
+
+## Run it
+
+Needs Python 3 and a browser.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/serve.py
+```
+
+Then open http://localhost:8431. The examples are free to watch. Reviewing your own clip needs `ant auth login` or an `ANTHROPIC_API_KEY` ([setup](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)), and each clip costs API credits.
+
+Not endorsed by Riot Games.
+
+---
+
+# Project spec
+
+The rest of this file is the working plan.
 
 ## Why this exists
 
@@ -25,15 +72,16 @@ Status: pre-build. Items marked **(open)** still need a decision or a test.
 2. **Why it got you killed:** "Nobody could trade you, so they only had to win one fight."
 3. **What it looks like done right:** a pro clip starting from a similar spot
 
-The reasons in part 2 are written by hand, one for each common mistake. AI does not make them up.
+There is one reason in part 2 for each common mistake. AI can draft reasons, and what a pro did right, but JD approves every one before users see it.
 
 | Mistake | Reason shown |
 |---|---|
-| No trade | (write this) |
-| Repeek | (write this) |
-| Unused util | (write this) |
-| Bad timing | (write this) |
-| Stayed after being seen | (write this) |
+| No trade | You took the fight with no teammate close enough to trade you. Even if you win it, you may be too low to help when your team arrives. |
+| Repeek | The enemy had already seen you at this angle. When you peeked again, they were already aiming there. |
+| Unused util | You still had util that could have cleared or blocked an angle. Without it, you had to win the fight on aim alone. |
+| Bad timing | You went in before your team was ready. The enemies could all focus on you instead of splitting their attention. |
+| Stayed after being seen | The enemy saw you, so they knew where to aim and could push you together. Moving would have made them find you again. |
+| Open to too many angles | You moved into the open, where several enemies could see you at once. You can't fight them all at the same time. |
 
 ## v1: ship this first
 
@@ -44,9 +92,9 @@ Because it is ranked, only show pro plays that work without a full team on comms
 1. User uploads a 30 to 60 second clip that ends in their death
 2. Site grabs frames from the last 10 to 15 seconds
 3. A vision AI model fills in a fixed form: map, agent, spike, players alive, time left, what the player did
-4. User confirms or fixes the form
-5. User sorts the death: decision, good, or aim
-6. Code finds the closest tagged pro round and shows the 3 part result
+4. The form fills in by itself. The user is never asked anything. Fields the AI is unsure of stay blank
+5. The death is sorted without asking the user: decision, good, or aim (not built yet)
+6. Code finds the closest tagged pro round from the same exact spot and shows the 3 part result. The spot matters more than player counts, time, or agent. Each team can be at most 1 player off, so a 5v5 can match a 4v4 but not a 3v3. If several pro rounds are tied for closest, a dropdown lets the user switch between them
 
 If there is no close match, say "no pro round for this yet" and save the situation (not the clip, unless they agreed). That list decides what to tag next.
 
@@ -54,7 +102,7 @@ Also in v1:
 - Form to submit a pro round, approved by hand
 - 10 to 15 well tagged pro rounds at launch
 
-**Fallback:** if the vision model isn't accurate enough, users fill in the form themselves.
+**Fallback:** if the vision model isn't sure about something, show only the parts it is sure of. Users never fill in a form.
 
 ### Not in v1
 - Percentages or impact scores
@@ -90,7 +138,9 @@ The checkpoint is the last real choice before the death, not the death itself. U
 - Pushed without a teammate close enough to trade
 - Repeeked an angle where the enemy knew they were
 - Stayed in a spot after being seen
+- Moved into the open where several enemies could see them
 - Went in without using util they still had
+- Went in before the team was ready
 
 Starting rule: 5 seconds before the death, and the user can drag the marker.
 
@@ -122,10 +172,12 @@ Starting rule: 5 seconds before the death, and the user can drag the marker.
 
 **Fields for each round:**
 - Match, map, round number, VOD link, timestamp
+- End time: a second after the pro dies or the round is over, whichever comes first. The video stops there
 - Source: pro ranked stream or VCT match
 - Works in solo queue: yes or no
 - Player or teams, agents
 - Alive before and after, for each side
+- Where the player was when they made the choice: link, garage, C long, on site, or other
 - Spike location, time left when the retake starts
 - Rough buy, util left
 - Decision, the 5 tags, aim-heavy flag, needs-aim flag
@@ -161,7 +213,7 @@ When numbers go live:
 
 ### v1: vision API
 - Returns a fixed form, not free text
-- User always confirms before the result shows
+- Each clip is read twice. If the reads disagree or say "unsure," that field stays blank and the site says it couldn't tell
 - Test first: 10 death clips, count how many fields it gets right
 
 ### v2: own models

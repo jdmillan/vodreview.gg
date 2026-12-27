@@ -14,14 +14,14 @@ from urllib.parse import parse_qs, quote, urlparse
 from urllib.request import urlopen
 
 COLUMNS = (
-    "video_url timestamp_seconds pro_name source map site agent allies_alive "
+    "video_url timestamp_seconds end_seconds pro_name source map site location agent allies_alive "
     "enemies_alive time_left spike_location decision "
     "grouped tradeable split util_used enough_time round_result mistake_it_answers "
     "pro_reason works_solo_queue needs_aim notes"
 ).split()
 # A round is unusable without these. Other blanks are only warnings.
 REQUIRED = (
-    "video_url timestamp_seconds pro_name source map site decision mistake_it_answers"
+    "video_url timestamp_seconds pro_name source map site location decision mistake_it_answers"
 ).split()
 OPTIONAL = {"pro_reason", "notes"}  # blank is normal, so no warning
 # Allowed values from the README. v1 is Haven C only. allies_alive counts the pro.
@@ -29,6 +29,7 @@ ALLOWED = {
     "source": ("ranked", "vct"),
     "map": ("Haven",),
     "site": ("C",),
+    "location": ("link", "garage", "C long", "on site", "other"),  # same words as the clip form
     "allies_alive": tuple("12345"),
     "enemies_alive": tuple("012345"),
     # The 5 decision tags, set at first contact.
@@ -111,6 +112,9 @@ def check(path, online=True):
                     warnings.append(f"{where}: {name} is blank")
             if row["timestamp_seconds"] and not re.fullmatch(r"[0-9]+", row["timestamp_seconds"]):
                 errors.append(f"{where}: timestamp_seconds must be a whole number, got {row['timestamp_seconds']!r}")
+            start, end = row["timestamp_seconds"], row["end_seconds"]
+            if end and not (re.fullmatch(r"[0-9]+", end) and start.isdecimal() and int(end) > int(start)):
+                errors.append(f"{where}: end_seconds must be a whole number after timestamp_seconds, got {end!r}")
             for name, allowed in ALLOWED.items():
                 if row[name] and row[name] not in allowed:
                     errors.append(f"{where}: {name} must be {' or '.join(allowed)}, got {row[name]!r}")

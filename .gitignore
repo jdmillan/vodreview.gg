@@ -16,3 +16,6 @@ clips/
 __pycache__/
 .venv/
 .DS_Store
+
+# UI audit screenshots contain video frames
+ui-audit/*.jpg

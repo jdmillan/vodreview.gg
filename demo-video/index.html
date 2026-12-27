@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vodreview.gg demo video</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<style>
+/* Same colors as web/style.css. Every frame is drawn by seek(seconds), so render.mjs can capture it exactly. */
+:root { --ink: #0b0e11; --panel: #1e2329; --line: #2b3139; --text: #eaecef; --soft: #929aa5; --pro: #fcd535; --death: #f6465d; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); color: var(--text); font: 32px/1.45 Inter, sans-serif; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+h1 { position: absolute; left: 160px; top: 300px; font-size: 112px; line-height: 1.12; letter-spacing: -3px; color: #fff; }
+h1 span { display: block; }
+.yellow { color: var(--pro); }
+h2 { font-size: 72px; line-height: 1.15; letter-spacing: -1.5px; color: #fff; }
+h3 { font-size: 30px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+.soft { color: var(--soft); }
+.logo { display: flex; align-items: center; gap: 18px; font-weight: 700; color: #fff; }
+.logo svg { width: 1.6em; }
+svg { display: block; overflow: visible; }
+.stroke path { fill: none; stroke-width: 5; stroke-linecap: round; }
+
+#upload { display: grid; place-content: center; justify-items: center; gap: 44px; text-align: center; }
+.drop { width: 1100px; height: 330px; display: grid; place-content: center; justify-items: center; gap: 28px; border: 4px dashed #3b434d; border-radius: 24px; }
+.button { padding: 22px 48px; border-radius: 12px; background: var(--pro); color: #181a20; font-weight: 600; font-size: 34px; }
+.bar { width: 620px; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--pro); }
+
+#round .logo { position: absolute; left: 96px; top: 56px; font-size: 34px; }
+#map { position: absolute; left: 96px; top: 140px; width: 1130px; height: 640px; background: var(--panel); border: 5px solid var(--soft); border-radius: 24px; overflow: hidden; }
+#map text { font: 600 24px Inter, sans-serif; fill: var(--soft); }
+#fork { position: absolute; left: 96px; top: 830px; width: 1130px; }
+#answer { position: absolute; left: 1274px; top: 140px; width: 550px; height: 837px; padding: 44px; background: var(--panel); border-radius: 24px; display: grid; gap: 40px; align-content: start; }
+#banner { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; font-size: 40px; font-weight: 700; color: #fff; }
+#banner span { padding: 14px 32px; border-radius: 12px; background: rgb(11 14 17 / .92); }
+#note { position: absolute; left: 96px; top: 1002px; font-size: 24px; }
+
+#end { display: grid; place-content: center; justify-items: center; gap: 36px; text-align: center; }
+#end .logo { font-size: 96px; letter-spacing: -2px; }
+</style>
+</head>
+<body>
+<section class="scene" id="hook">
+  <h1><span id="h1">Every coach tells you</span><span id="h2">to think about why you died.</span><span class="yellow" id="h3">This shows you.</span></h1>
+</section>
+
+<section class="scene" id="upload">
+  <h2>Upload a clip of your death</h2>
+  <div class="drop"><div class="button" id="choose">Choose your clip</div><div class="soft" id="reading">Reading your clip</div><div class="bar" id="bar"><i id="fill"></i></div></div>
+  <p class="soft">Matched with real choices pros made<br>from the same spot.</p>
+</section>
+
+<section class="scene" id="round">
+  <div class="logo"><svg viewBox="0 0 28 20" class="stroke" style="--w:3"><g fill="none" stroke-width="3"><path style="stroke-width:3" stroke="#929aa5" d="M2 10h7c5 0 4 7 9 7h8"/><path style="stroke-width:3" stroke="#fcd535" d="M9 10c5 0 4-7 9-7h8"/></g></svg>vodreview.gg</div>
+  <div id="map">
+    <svg viewBox="0 0 1120 630">
+      <path fill="#2b3139" d="M0 275H390V80H1040V560H390V395H0Z"/>
+      <g fill="#14181d"><rect x="440" y="110" width="90" height="90" rx="6"/><rect x="790" y="360" width="110" height="80" rx="6"/><rect x="520" y="440" width="80" height="60" rx="6"/></g>
+      <text x="40" y="250">Link</text><text x="410" y="62">Site</text>
+      <path d="M850 222l16 16-16 16-16-16z" fill="none" stroke="#eaecef" stroke-width="4"/><text x="878" y="247">Spike</text>
+      <g id="sight" stroke="#f6465d" stroke-width="3" stroke-dasharray="6 8"><line/><line/><line/></g>
+      <g id="enemies" fill="#f6465d"></g>
+      <g id="mates" fill="#929aa5"><circle r="17"/><circle r="17"/></g>
+      <path id="trail" fill="none" stroke-width="5" stroke-linecap="round"/>
+      <g id="me"><circle r="19" stroke="#0b0e11" stroke-width="4"/><text y="-32" text-anchor="middle" id="name" style="fill:#fff"></text></g>
+      <path id="dead" d="M-20-20l40 40m0-40l-40 40" stroke="#f6465d" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+    <p id="banner"><span></span></p>
+  </div>
+  <svg id="fork" class="stroke" viewBox="0 0 1000 130">
+    <g stroke="#2b3139"><path d="M12 65H400"/><path d="M400 65C490 65 490 108 590 108H955"/><path d="M400 65C490 65 490 22 590 22H988"/></g>
+    <path id="trunk" pathLength="1" stroke="#929aa5" d="M12 65H400"/>
+    <path id="mine" pathLength="1" stroke="#929aa5" d="M400 65C490 65 490 108 590 108H955"/>
+    <path id="theirs" pathLength="1" stroke="#fcd535" d="M400 65C490 65 490 22 590 22H988"/>
+    <path id="cross" stroke="#f6465d" d="M968 98l20 20m0-20l-20 20"/>
+    <circle cx="400" cy="65" r="10" fill="#0b0e11" stroke="#eaecef" stroke-width="4"/>
+  </svg>
+  <div id="answer">
+    <div id="a1"><h3>What you did</h3><p>You pushed without a teammate close enough to trade.</p></div>
+    <div id="a2"><h3>Why it got you killed</h3><p>You took the fight with no teammate close enough to trade you. Even if you win it, you may be too low to help when your team arrives.</p></div>
+    <div id="a3"><h3 class="yellow">What you could have done instead</h3><p>Wait for your team in the same spot, then go in together.</p></div>
+  </div>
+  <p id="note" class="soft">Illustration, not a real round. The site plays your clip, then a real pro clip.</p>
+</section>
+
+<section class="scene" id="end">
+  <div class="logo"><svg viewBox="0 0 28 20"><g fill="none" stroke-width="3" stroke-linecap="round"><path stroke="#929aa5" d="M2 10h7c5 0 4 7 9 7h8"/><path stroke="#fcd535" d="M9 10c5 0 4-7 9-7h8"/></g></svg>vodreview.gg</div>
+  <h2>See why your last death happened</h2>
+  <p class="soft">Upload a death from any map.<br>Not endorsed by Riot Games.</p>
+</section>
+
+<script>
+const LENGTH = 32;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = x => x * x * (3 - 2 * x);
+const go = (t, a, b) => ease(clamp((t - a) / (b - a)));           // 0 before a, 1 after b
+const show = (t, a, b) => go(t, a, a + .4) * (1 - go(t, b - .4, b));  // fades in at a, out by b
+const at = (t, keys) => {                                           // keys: [time, x, y]
+  let i = keys.findIndex(k => k[0] > t);
+  if (i < 0) return keys.at(-1).slice(1);
+  if (!i) return keys[0].slice(1);
+  const [a, b] = [keys[i - 1], keys[i]], f = ease((t - a[0]) / (b[0] - a[0]));
+  return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+};
+const place = (node, [x, y]) => node.setAttribute("transform", `translate(${x} ${y})`);
+const draw = (id, f) => { $(id).style.strokeDasharray = `${f} 2`; $(id).style.opacity = f > .001 ? 1 : 0; };
+const rise = (id, f) => { $(id).style.opacity = f; $(id).style.transform = `translateY(${(1 - f) * 24}px)`; };
+
+const DECIDE = [370, 335], ENEMIES = [[720, 150], [960, 310], [700, 440]];
+// You: walk up link, stop at the decision, go alone, die. Then rewind, wait for the team, go together.
+const ME = [[8.6, 50, 335], [10.8, ...DECIDE], [12.6, ...DECIDE], [14.3, 530, 335], [18.6, 530, 335], [19.6, ...DECIDE], [22.4, ...DECIDE], [25, 660, 310]];
+const MATES = [[[19.8, -40, 310], [22, 290, 300], [23, 290, 300], [24.1, 470, 240], [25, 600, 180]], [[20.1, -40, 365], [22.2, 290, 370], [22.6, 290, 370], [23.8, 470, 400], [25.2, 570, 390]]];
+$("enemies").innerHTML = ENEMIES.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17"/>`).join("");
+
+function seek(t) {
+  $("hook").style.opacity = show(t, 0, 4.4);
+  rise("h1", go(t, .1, .7)); rise("h2", go(t, .5, 1.1)); rise("h3", go(t, 2, 2.6));
+
+  $("upload").style.opacity = show(t, 4.4, 8.4);
+  const picked = t > 5.9;
+  $("choose").style.display = picked ? "none" : "";
+  $("choose").style.transform = `scale(${1 - .06 * Math.sin(Math.PI * clamp((t - 5.55) / .35))})`;
+  $("reading").style.display = $("bar").style.display = picked ? "" : "none";
+  $("fill").style.width = `${100 * go(t, 6, 7.8)}%`;
+
+  $("round").style.opacity = show(t, 8.4, 27.6);
+  const pro = t >= 19.6, me = at(t, ME), mates = MATES.map(keys => at(t, keys));
+  $("map").style.borderColor = pro ? "#fcd535" : "#929aa5";
+  place($("me"), me); $("me").style.fill = pro ? "#fcd535" : "#fff"; $("name").textContent = pro ? "Pro" : "You";
+  [...$("mates").children].forEach((node, i) => place(node, mates[i]));
+  const dead = t >= 14.3 && t < 18.6;
+  $("dead").style.opacity = dead ? 1 : 0; place($("dead"), [530, 335]);
+  $("me").style.opacity = dead ? 0 : 1;
+  $("trail").setAttribute("d", `M${DECIDE}L${me}`);
+  $("trail").setAttribute("stroke", pro ? "#fcd535" : "#929aa5");
+  $("trail").style.opacity = me[0] > DECIDE[0] + 22 && !pro ? .8 : 0;
+  // Alone, all three enemies aim at you. Together, they have to split.
+  const targets = pro ? [mates[0], me, mates[1]] : [me, me, me];
+  $("sight").style.opacity = pro ? go(t, 23.6, 24.2) : go(t, 13.1, 13.5) * (1 - go(t, 18, 18.6));
+  [...$("sight").children].forEach((line, i) => {
+    const [x1, y1] = ENEMIES[i], [x2, y2] = targets[i];
+    Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => line.setAttribute(k, v));
+  });
+
+  const banners = [[10.8, 12.6, "This is the decision"], [18.4, 19.8, "Back to the decision"], [20, 22.4, "The pro waits for teammates"], [24.6, 27.4, "Now the enemies have to split their attention"]];
+  const banner = banners.find(([a, b]) => t >= a && t < b);
+  $("banner").style.opacity = banner ? show(t, banner[0], banner[1]) : 0;
+  if (banner) $("banner").firstChild.textContent = banner[2];
+
+  draw("trunk", go(t, 8.6, 10.8)); draw("mine", go(t, 12.6, 14.3)); draw("theirs", go(t, 20, 25));
+  $("cross").style.opacity = go(t, 14.3, 14.5);
+  $("mine").style.strokeOpacity = pro ? .4 : 1;
+  $("answer").style.opacity = go(t, 14.4, 14.8);
+  rise("a1", go(t, 14.6, 15.1)); rise("a2", go(t, 15.4, 15.9)); rise("a3", go(t, 20.2, 20.7));
+
+  $("end").style.opacity = go(t, 27.6, 28.2);
+}
+// Opened by hand it just plays. render.mjs adds #render and drives seek() itself.
+if (location.hash !== "#render") { const start = performance.now(); (function tick(now) { seek(Math.max(0, now - start) / 1000 % LENGTH); requestAnimationFrame(tick); })(start); }
+</script>
+</body>
+</html>

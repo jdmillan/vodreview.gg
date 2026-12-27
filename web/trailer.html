@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo | vodreview.gg</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* A demo that plays itself for screen recording. The clips stay embedded from YouTube, nothing is downloaded. */
+body { overflow: hidden; }
+body.playing { cursor: none; }
+.scene { position: fixed; inset: 0; display: grid; place-content: center; gap: 24px; padding: 24px; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; background: var(--ink); }
+.scene.on { opacity: 1; visibility: visible; }
+iframe { width: 100%; height: 100%; border: 0; }
+#site { padding: 0; place-content: stretch; }
+#start { background: rgb(11 14 17 / .75); }
+#start, #end { text-align: center; justify-items: center; }
+#end .home { font-size: clamp(2rem, 5vw, 5rem); gap: .3em; }
+#end .home svg { width: 1.5em; height: auto; }
+#end h2 { font-size: clamp(1.4rem, 2.6vw, 2.5rem); margin: 0; }
+</style>
+</head>
+<body>
+<section class="scene on" id="site"><iframe title="Example review" src="review.html?death=1" allow="autoplay; encrypted-media; fullscreen"></iframe></section>
+<section class="scene on" id="start">
+  <button class="main" id="go">Play the demo</button>
+  <p class="small">About 25 seconds, with sound. Start your screen recording first.</p>
+</section>
+<section class="scene" id="end">
+  <div class="home"><svg viewBox="0 0 28 20" aria-hidden="true"><path class="trunk" d="M2 10h7"/><path class="theirs" d="M9 10c5 0 4-7 9-7h8"/><path class="mine" d="M9 10c5 0 4 7 9 7h8"/></svg>vodreview.gg</div>
+  <h2>See why your last death happened</h2>
+  <p>Upload a death from any map.</p>
+  <p class="small">Not endorsed by Riot Games.</p>
+</section>
+<script>
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(done => setTimeout(done, ms));
+const scene = id => { for (const node of document.querySelectorAll(".scene")) node.classList.toggle("on", node.id === id); };
+// Waits on what the review page shows, not on a clock, so slow loading or an ad doesn't break the order.
+async function until(ready, seconds) {
+  for (let i = 0; i < seconds * 10; i++) { if (ready()) return; await wait(100); }
+  throw new Error("The clips didn't play. Reload and try again.");
+}
+// The parts shown, in seconds. PRO_END is in zekken's video, just after they come out of link.
+const LEAD = 5, PEEK = 1.4, PRO_END = 1768;  // PEEK: seconds of the user's clip kept after the decision
+const frame = document.querySelector("iframe");
+const page = id => frame.contentDocument?.getElementById(id), review = code => frame.contentWindow.eval(code);
+// Loads the clip behind the start button, so the demo opens on the site.
+async function ready() {
+  await until(() => page("review") && !page("review").hidden && !page("review").classList.contains("loading"), 40);
+  review(`stop(); mode = ""`);
+}
+const loaded = ready();
+loaded.catch(() => {});
+$("go").onclick = async () => {
+  try {
+    await loaded;
+    document.body.classList.add("playing");
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    // YouTube shows its title bar for a few seconds after a start or a pause. So the clip starts muted
+    // behind the countdown, then plays through the decision without stopping.
+    $("go").disabled = true;
+    review(`playMine(clip.point - ${LEAD + 4}, ""); mine.mute()`);
+    const left = () => review("clip.point - mine.time()");
+    await until(() => { $("go").textContent = `Starting in ${Math.min(4, Math.max(1, Math.ceil(left() - LEAD)))}`; return left() <= LEAD && left() > 0; }, 60);
+    review(`mine.unmute(); place("p-trunk", 0); decision = () => { mode = "after"; show("mine"); }; mode = "lead"`);
+    scene("site");
+    await until(() => left() <= 1, 60);
+    review("warmUp()");                                         // the pro's video, out of sight
+    await until(() => left() <= -PEEK, 60);
+    page("see-pro").click();                                    // then the pro, from the same spot
+    await until(() => review("mode") === "pro" && !review("cue") && review("pro.time()") >= PRO_END, 120);
+    scene("end");
+    review(`stop(); mode = ""`);
+    await wait(4500);
+  } catch (error) { $("start").querySelector("p").textContent = error.message; }
+  document.body.classList.remove("playing");
+  $("go").disabled = false; $("go").textContent = "Play the demo";
+  scene("site"); $("start").classList.add("on");
+};
+</script>
+</body>
+</html>

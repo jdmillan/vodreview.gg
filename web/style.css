@@ -1,0 +1,43 @@
+/* Look based on getdesign.md/binance. Yellow means the pro or the main action. Spacing steps: 4, 8, 16, 24, 32, 48, 80. Corners: --radius for controls, --round for panels. */
+:root {
+  --ink: #0b0e11; --panel: #1e2329; --line: #2b3139; --text: #eaecef; --soft: #929aa5;
+  --you: #929aa5; --pro: #fcd535; --pro-dark: #f0b90b; --death: #f6465d; --radius: 6px; --round: 12px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ink); color: var(--text); font: 16px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+header, main { max-width: 1280px; margin: 0 auto; padding: 24px 16px; }
+header { padding-bottom: 0; }
+.home { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: 1.25rem; font-weight: 700; line-height: 1.2; text-decoration: none; }
+.home svg { width: 28px; height: 20px; margin: 0; }
+h1, h2, h3, .card strong { margin: 0; color: #fff; font-weight: 600; text-wrap: balance; }
+h1, .card strong { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -.3px; }
+h2, h3 { margin-bottom: 4px; font-size: 1.125rem; line-height: 1.35; }
+p { margin: 0; }
+.small { font-size: .9rem; color: var(--soft); }
+.error { color: var(--death); }
+button, input, select { font: inherit; color: inherit; }
+button, .button, select, .pick span { min-height: 44px; padding: 8px 16px; border: 1px solid transparent; border-radius: var(--radius); }
+button, .button { background: var(--panel); color: #fff; font-weight: 600; cursor: pointer; }
+.button { display: inline-flex; align-items: center; text-decoration: none; }
+button:hover, .button:hover { background: var(--line); }
+select { background: var(--ink); border-color: var(--line); }
+button:disabled { opacity: .5; cursor: default; }
+button.main, .button.main, .pick span { padding: 8px 24px; background: var(--pro); color: #181a20; font-weight: 600; }
+button.main:hover, .button.main:hover, .pick:hover span { background: var(--pro-dark); }
+button[aria-pressed=true] { border-color: var(--text); }
+#see-pro[aria-pressed=true] { border-color: var(--pro); }
+:focus-visible { outline: 3px solid var(--pro); outline-offset: 2px; }
+
+a { color: var(--pro); }
+footer { margin-top: 32px; text-align: center; }
+
+/* The two paths */
+svg { display: block; width: 100%; height: auto; margin: 8px 0; }
+svg path { fill: none; stroke-width: 5; stroke-linecap: round; }
+.trunk { stroke: var(--you); }
+.mine { stroke: var(--you); stroke-dasharray: 2 12; }
+.theirs { stroke: var(--pro); }
+.cross { stroke: var(--death); }
+.home path { stroke-width: 3; }
+.home .mine { stroke-dasharray: none; }

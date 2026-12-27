@@ -1,0 +1,65 @@
+[
+ {
+  "title": "Ran out of link alone",
+  "shows": "A pro from the same spot",
+  "youtube": "A6rh9X2u__E",
+  "death": 3423,
+  "before": 11,
+  "answer": {
+   "did": "pushed without a teammate close enough to trade",
+   "reason": "You took the fight with no teammate close enough to trade you. Even if you win it, you may be too low to help when your team arrives.",
+   "problem": null,
+   "pros": [
+    {
+     "name": "zekken",
+     "agent": "Clove",
+     "decision": "together through link",
+     "location": "link",
+     "source": "ranked",
+     "why": "zekken used a timing to leave link and killed a Neon who wasn't expecting it. After killing a player who flanked from B, they waited for their team and retook the site together.",
+     "link": "https://www.youtube.com/watch?v=wBQjp4Jhd24&t=1759s",
+     "youtube": "wBQjp4Jhd24",
+     "start": 1759,
+     "end": 1801,
+     "players": "3v4",
+     "other_agent": true
+    }
+   ],
+   "read": {
+    "map": "Haven",
+    "agent": "Skye",
+    "spike": "C",
+    "side": "defending",
+    "location": "link",
+    "allies_alive": "4",
+    "enemies_alive": "5",
+    "time_left": "over 30 seconds",
+    "what_player_did": "pushed without a teammate close enough to trade"
+   }
+  }
+ },
+ {
+  "title": "Flew into the open",
+  "shows": "No pro round yet",
+  "youtube": "JgKf5tIG-OA",
+  "death": 5249,
+  "before": 4,
+  "answer": {
+   "did": "moved into the open against several enemies",
+   "reason": "You moved into the open, where several enemies could see you at once. You can't fight them all at the same time.",
+   "problem": "no pro round for this yet",
+   "pros": [],
+   "read": {
+    "map": "Haven",
+    "agent": "Jett",
+    "spike": "C",
+    "side": "defending",
+    "location": "garage",
+    "allies_alive": "3",
+    "enemies_alive": "2",
+    "time_left": "15 to 30 seconds",
+    "what_player_did": "moved into the open against several enemies"
+   }
+  }
+ }
+]

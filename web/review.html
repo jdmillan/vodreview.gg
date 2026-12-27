@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review a clip | vodreview.gg</title>
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Setup */
+#setup { max-width: 800px; margin: 0 auto; display: grid; gap: 32px; }
+#setup > div, #setup > section { display: grid; gap: 16px; justify-items: start; }
+#upload > *, .deaths { width: 100%; }
+.pick { position: relative; display: grid; place-content: center; min-height: 160px; padding: 16px; text-align: center; border: 2px dashed var(--line); border-radius: var(--round); }
+.pick:hover { border-color: var(--soft); }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pick:focus-within { outline: 3px solid var(--pro); outline-offset: 2px; }
+.pick.busy { pointer-events: none; }
+.pick.busy span, .pick.busy:hover span { background: none; border-color: transparent; color: var(--text); }
+.deaths { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.deaths button { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; text-align: left; }
+.deaths button::before { content: ""; width: 10px; height: 12px; background: var(--soft); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.deaths .small { grid-column: 2; font-weight: 400; }
+.deaths button.picked { outline: 3px solid var(--pro); }
+#plan ol { margin: 0; padding-left: 1.3em; }
+
+/* Result: the answer sits beside the video when there is room */
+#review { display: grid; gap: 24px 32px; outline: none; }
+#review > * { min-width: 0; }
+@media (min-width: 960px) { #review { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); } }
+.stage { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: var(--round); overflow: hidden; border: 3px solid var(--you); }
+.stage.pro { border-color: var(--pro); }
+.layer { position: absolute; inset: 0; visibility: hidden; }
+.layer.on { visibility: visible; }
+.layer video, .layer iframe { width: 100%; height: 100%; border: 0; display: block; }
+.card { position: absolute; inset: 0; background: rgb(11 14 17 / .9); display: grid; place-content: center; text-align: center; padding: 16px; gap: 8px; }
+/* Slides across from your clip to the pro's, and hides the pro's video while it starts */
+.wipe { position: absolute; inset: 0; display: grid; place-content: center; gap: 8px; padding: 16px; text-align: center; background: var(--ink); border: solid var(--pro); border-width: 0 6px; }
+.wipe strong { color: #fff; font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1.15; letter-spacing: -.3px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#back { margin-left: auto; }
+.loading .controls { visibility: hidden; }  /* keeps its space, so nothing jumps when the video is ready */
+.slider { display: grid; gap: 4px; margin-top: 16px; }
+input[type=range] { width: 100%; margin: 0; accent-color: var(--you); }
+
+/* The two paths */
+#dot { fill: var(--text); stroke: var(--ink); stroke-width: 4; }
+#fork { fill: var(--ink); stroke: var(--text); stroke-width: 4; }
+
+#answer { display: grid; gap: 24px; align-self: start; padding: 24px; background: var(--panel); border-radius: var(--round); overflow-wrap: anywhere; }
+#answer p + p { margin-top: 8px; }
+#paths { width: 100%; margin: 4px 0 8px; }
+</style>
+</head>
+<body>
+<header><a class="home" href="./"><svg viewBox="0 0 28 20" aria-hidden="true"><path class="trunk" d="M2 10h7"/><path class="theirs" d="M9 10c5 0 4-7 9-7h8"/><path class="mine" d="M9 10c5 0 4 7 9 7h8"/></svg>vodreview.gg</a></header>
+<main>
+  <section id="setup">
+    <div>
+      <h1>See what you could have done instead</h1>
+      <p id="lead">Upload a ranked clip from any map that ends with your death. You will see the decision that led to it, why it got you killed, and how a pro played the same spot when we have a round for it.</p>
+      <button class="main" id="tour" hidden>Show me how it works</button>
+    </div>
+    <div id="upload">
+      <label class="pick" id="pick"><input type="file" id="file" accept="video/*"><span id="pick-text" role="status">Choose your clip</span></label>
+      <p class="small">Still images from the last 15 seconds are sent to Claude, Anthropic's AI, to read the round. The video itself stays on your device, and this site saves nothing.</p>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <section id="samples" hidden>
+      <h2 id="samples-title">Or watch an example</h2>
+      <div class="deaths" id="deaths"></div>
+      <p class="small">These examples come from public streams. Their details were entered by hand, not read by the AI.</p>
+    </section>
+    <section id="plan" hidden>
+      <h2>How the finished site will work</h2>
+      <ol>
+        <li>Upload a clip that ends with your death, from any map.</li>
+        <li>Your position, the players alive and the spike are matched with real pro rounds.</li>
+        <li>Your clip pauses at the decision, then you watch a pro make a different choice from the same spot.</li>
+      </ol>
+    </section>
+  </section>
+
+  <section id="review" tabindex="-1" aria-label="Your result" hidden>
+    <div>
+      <div class="stage" id="stage">
+        <div class="layer" id="mine"></div>
+        <div class="layer" id="pro"></div>
+        <div class="card" id="card" role="status" hidden></div>
+        <div class="wipe" id="wipe" role="status" hidden></div>
+      </div>
+      <div class="controls">
+        <svg viewBox="0 0 1000 130" aria-hidden="true">
+          <path class="trunk" id="p-trunk"/><path class="mine" id="p-mine"/><path class="theirs" id="p-pro"/>
+          <path class="cross" d="M968 98l20 20m0-20l-20 20"/>
+          <circle id="fork" r="9"/><circle id="dot" r="9"/>
+        </svg>
+        <div class="actions">
+          <button class="main" id="both">Play from the start</button>
+          <button id="see-pro"></button>
+          <button id="see-mine">Your path</button>
+          <button id="back">Choose another</button>
+        </div>
+        <label class="slider small"><span id="point-text">&nbsp;</span><input type="range" id="point" step="0.5"></label>
+      </div>
+    </div>
+    <div id="answer">
+      <div><h2>What you did</h2><p id="did"></p><p class="small" id="read"></p></div>
+      <div id="why"><h2>Why it got you killed</h2><p id="reason"></p></div>
+      <div>
+        <h2>What you could have done instead</h2>
+        <label id="paths-label"><span class="small" id="paths-text"></span><select id="paths"></select></label>
+        <p id="pro-text"></p><p class="small" id="pro-note"></p>
+      </div>
+    </div>
+  </section>
+  <footer class="small">Not endorsed by Riot Games.</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const LEAD_IN = 20, AFTER = 2;  // seconds shown before and after the death
+const READ_SECONDS = 15, READ_FPS = 2;  // what the AI sees, same as scripts/read_clip.py
+
+const PRE_ROLL = 5;  // seconds the pro's video runs out of sight first, so YouTube's title bar is gone when it shows
+let mine, pro, clip, answer, mode = "", cardTimer, wipes = 0, cue = null, warm = false, sample = false, runs = 0;
+
+/* Both kinds of video get the same four controls. */
+let youtubeReady;
+function loadYouTube() {
+  return youtubeReady ??= new Promise((done, fail) => {
+    window.onYouTubeIframeAPIReady = done;
+    const script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    script.onerror = () => { youtubeReady = null; fail(new Error("Could not reach YouTube. Check your connection.")); };
+    document.head.append(script);
+  });
+}
+async function youtube(box, id, start, onError) {
+  await loadYouTube();
+  const spot = document.createElement("div");
+  box.replaceChildren(spot);
+  return new Promise(done => {
+    const player = new YT.Player(spot, { width: "100%", height: "100%", videoId: id,
+      playerVars: { start: Math.floor(start), playsinline: 1, rel: 0, origin: location.origin },
+      events: { onError, onReady: () => done({
+        mute: () => player.mute(), unmute: () => player.unMute(),
+        play: () => player.playVideo(), pause: () => player.pauseVideo(),
+        seek: t => player.seekTo(t, true), time: () => player.getCurrentTime() || 0, close: () => player.destroy() }) } });
+  });
+}
+function local(box, file) {
+  const video = document.createElement("video"), src = URL.createObjectURL(file);
+  video.controls = video.playsInline = true;
+  video.src = src;
+  box.replaceChildren(video);
+  return new Promise((done, fail) => {
+    video.onerror = () => fail(new Error("This browser can't play that file. Try an .mp4."));
+    video.onloadedmetadata = () => done({ length: video.duration,
+      play: () => video.play(), pause: () => video.pause(), seek: t => { video.currentTime = t; },
+      time: () => video.currentTime, close: () => { video.pause(); URL.revokeObjectURL(src); } });
+  });
+}
+
+/* Still images from the end of the clip, with the small text enlarged underneath. */
+async function stills(file) {
+  const video = document.createElement("video"), src = URL.createObjectURL(file), frames = [];
+  const wait = name => new Promise((done, fail) => {
+    video.addEventListener(name, done, { once: true });
+    video.onerror = () => fail(new Error("This browser can't play that file. Try an .mp4."));
+  });
+  try {
+    video.muted = video.playsInline = true;
+    video.preload = "auto";
+    video.src = src;
+    await wait("loadeddata");
+    if (!Number.isFinite(video.duration)) throw new Error("This file doesn't say how long it is. Save it as an .mp4 and try again.");
+    const w = video.videoWidth, h = video.videoHeight, canvas = document.createElement("canvas"), pen = canvas.getContext("2d");
+    const W = 1280, H = Math.round(W * h / w);
+    canvas.width = W; canvas.height = H + 122 + 90;
+    const from = Math.max(0, video.duration - READ_SECONDS);
+    for (let t = from; t < video.duration - .05; t += 1 / READ_FPS) {
+      const ready = wait("seeked");
+      video.currentTime = t + .01;
+      await ready;
+      pen.fillRect(0, 0, canvas.width, canvas.height);
+      pen.drawImage(video, 0, 0, W, H);
+      pen.drawImage(video, .2 * w, 0, .6 * w, .1 * h, 0, H, W, 122);        // players alive and timer
+      pen.drawImage(video, 0, 0, .25 * w, .06 * h, 0, H + 122, 640, 90);    // place name
+      frames.push(canvas.toDataURL("image/jpeg", .8).split(",")[1]);
+    }
+    return frames;
+  } finally { video.removeAttribute("src"); video.load(); URL.revokeObjectURL(src); }
+}
+async function post(path, data) {
+  const reply = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+    .catch(() => { throw new Error("The site isn't responding. Try again in a minute."); });
+  const body = await reply.json().catch(() => ({}));
+  if (!reply.ok) throw new Error(body.error || "Something went wrong. Try again.");
+  return body;
+}
+
+/* Drawing */
+function draw() {
+  const x = 40 + 600 * (clip.point - clip.start) / (clip.death - clip.start);
+  $("p-trunk").setAttribute("d", `M12 65H${x}`);
+  $("p-pro").setAttribute("d", `M${x} 65C${x + 90} 65 ${x + 90} 22 ${x + 190} 22H988`);
+  $("p-mine").setAttribute("d", `M${x} 65C${x + 90} 65 ${x + 90} 108 ${x + 190} 108H955`);
+  $("fork").setAttribute("cx", x); $("fork").setAttribute("cy", 65);
+  $("p-pro").style.visibility = answer.pro ? "" : "hidden";
+  $("point-text").textContent = `Decision: ${+(clip.death - clip.point).toFixed(1)} seconds before you die`;
+}
+function place(path, part) {
+  const line = $(path), spot = line.getPointAtLength(line.getTotalLength() * Math.min(1, Math.max(0, part)));
+  $("dot").setAttribute("cx", spot.x); $("dot").setAttribute("cy", spot.y);
+}
+
+/* Playing */
+function show(layer) {
+  $("mine").classList.toggle("on", layer === "mine");
+  $("pro").classList.toggle("on", layer === "pro");
+  $("stage").classList.toggle("pro", layer === "pro");
+  $("see-pro").setAttribute("aria-pressed", layer === "pro");
+  $("see-mine").setAttribute("aria-pressed", layer === "mine" && mode === "after");
+}
+function stop(keepPro) {
+  clearTimeout(cardTimer);
+  wipes++; cue = null;  // cancels a wipe that is still running
+  $("card").hidden = $("wipe").hidden = true;
+  mine?.pause();
+  if (!keepPro) { pro?.pause(); warm = false; }
+}
+/* Starts the pro's video muted and out of sight, a few seconds before it is needed. */
+function warmUp() {
+  if (!pro) return;
+  warm = true;
+  pro.mute(); pro.seek(Math.max(0, answer.pro.start - PRE_ROLL)); pro.play();
+}
+function slide(from, to) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return $("wipe").animate({ transform: [`translateX(${from}%)`, `translateX(${to}%)`] },
+    { duration: still ? 0 : 450, easing: "cubic-bezier(.7, 0, .2, 1)", fill: "both" }).finished;
+}
+/* Covers the stage, starts the pro's video behind the cover, then uncovers it at `from` seconds. */
+async function wipeTo(from, ...lines) {
+  stop(warm || mode === "pro"); mode = "wipe";
+  const turn = wipes;
+  $("wipe").replaceChildren(...lines);
+  $("wipe").hidden = false;
+  await slide(-101, 0);
+  if (turn !== wipes) return;
+  show("pro"); mode = "pro";
+  if (!pro) return proLink();  // it failed while the wipe was moving
+  const early = from - pro.time();
+  if (!warm || early < 0 || early > PRE_ROLL) pro.seek(Math.max(0, from - 3.3));
+  pro.unmute(); pro.play(); warm = false;
+  cue = { from, latest: Date.now() + 6000 };  // an ad or slow connection must not stay covered
+}
+async function uncover() {
+  cue = null;
+  const turn = wipes;
+  await slide(0, 101);
+  if (turn === wipes) $("wipe").hidden = true;
+}
+function card(...lines) { $("card").replaceChildren(...lines); $("card").hidden = false; }
+function line(tag, text) { const node = document.createElement(tag); node.textContent = text; return node; }
+
+function playMine(from, next) {
+  stop(); mode = next; show("mine");
+  mine.seek(from); mine.play();
+}
+function decision() {
+  stop(); mode = "card"; place("p-trunk", 1);
+  card(line("strong", "This is the decision"),
+       line("span", answer.pro ? `Watch what ${answer.pro.name} did instead` : "Here's what happened next"));
+  warmUp();
+  cardTimer = setTimeout(() => answer.pro ? playPro() : playMine(clip.point, "after"), 2200);
+}
+function playPro() {
+  if (pro) return wipeTo(answer.pro.start, line("strong", "Same spot, different choice"), line("span", `${answer.pro.name}'s path`));
+  stop(); show("pro"); mode = "pro"; proLink();
+}
+function proLink() {
+  $("wipe").hidden = true; cue = null;
+  const link = line("a", `Open ${answer.pro.name}'s clip in a new tab`);
+  link.href = answer.pro.link; link.target = "_blank"; link.rel = "noopener";
+  card(line("strong", "This clip can't play here"), link);
+}
+setInterval(() => {
+  if (!clip || !mode) return;
+  if (mode === "lead") {
+    const t = mine.time();
+    place("p-trunk", (t - clip.start) / (clip.point - clip.start));
+    if (t >= clip.point && t < clip.point + 5) decision();
+  } else if (mode === "after") {
+    const t = mine.time();
+    place("p-mine", (t - clip.point) / (clip.death - clip.point));
+    if (t >= clip.death + AFTER) { mine.pause(); mode = "done"; }
+  } else if (mode === "pro" && pro) {
+    const { start, end } = answer.pro, t = pro.time();
+    if (cue) {
+      if ((t >= cue.from && t < cue.from + 5) || Date.now() > cue.latest) uncover();
+      else return;  // still behind the wipe
+    }
+    place("p-pro", (t - start) / ((end ?? start + 45) - start));  // 45 seconds fills the line if no end is logged
+    if (end && t >= end) { pro.pause(); mode = "done"; }  // the pro died or the round is over
+  }
+}, 100);
+
+/* Setup */
+function fail(text) { $("error").textContent = text; $("error").hidden = !text; }
+function busy(text) {
+  $("pick").classList.toggle("busy", !!text);
+  for (const button of [$("file"), ...$("deaths").children]) button.disabled = !!text;
+  $("pick-text").textContent = text || "Choose your clip";
+}
+async function loadPro() {
+  const wanted = answer.pro;
+  pro?.close(); pro = null;
+  if (!wanted?.youtube) return;
+  const box = document.createElement("div");  // its own box, so a slow earlier choice can't replace a newer one
+  box.style.cssText = "position: absolute; inset: 0";
+  $("pro").replaceChildren(box);
+  const player = await youtube(box, wanted.youtube, wanted.start, () => {
+    if (answer.pro === wanted) { pro = null; if (mode === "pro") proLink(); }
+  });
+  if (answer.pro === wanted && clip) pro = player; else player.close();
+}
+function listPaths() {
+  $("paths-label").hidden = answer.pros.length < 2;
+  $("paths-text").textContent = `${answer.pros.length} pros to watch`;
+  $("paths").replaceChildren(...answer.pros.map((p, i) => new Option(`${sentence(p.decision).slice(0, -1)} (${p.name}, ${p.players})`, i)));
+}
+async function choosePath() {
+  const wanted = answer.pro = answer.pros[$("paths").value];
+  stop(); mode = ""; show("pro"); fill();
+  $("stage").scrollIntoView({ block: "nearest" });
+  card(line("span", `Loading ${wanted.name}'s clip`));
+  try { await loadPro(); } catch (error) { if (answer.pro === wanted) card(line("span", error.message)); return; }
+  if (clip && answer.pro === wanted && !mode) playPro();  // unless they pressed another button meanwhile
+}
+async function run(getAnswer, getMine, death, before) {
+  const turn = ++runs, stale = () => turn !== runs;  // they left or picked something else while this loaded
+  fail("");
+  try {
+    const reply = await getAnswer();
+    if (stale()) return;
+    answer = reply;
+    answer.pro = answer.pros[0];
+    listPaths();
+    fill();
+    show("mine");
+    card(line("span", "Loading the videos"));
+    $("review").classList.add("loading");
+    $("setup").hidden = true;
+    $("review").hidden = false;
+    $("review").focus({ preventScroll: true });
+    scrollTo(0, 0);
+    const player = await getMine();
+    if (stale()) return player.close();
+    mine = player;
+    death ??= mine.length;
+    clip = { death, start: Math.max(0, death - LEAD_IN) };
+    clip.point = Math.max(clip.start, death - before);
+    await loadPro();
+    if (stale()) return;
+    Object.assign($("point"), { min: clip.start + .5, max: clip.death - .5, value: clip.point });
+    draw();
+    $("review").classList.remove("loading");
+    busy("");
+    playMine(clip.start, "lead");
+  } catch (error) {
+    if (stale()) return;
+    close();
+    fail(error.message);
+  }
+}
+function sentence(text) { return text[0].toUpperCase() + text.slice(1) + (/[.!?)]$/.test(text) ? "" : "."); }
+function fill() {
+  const p = answer.pro, r = answer.read;
+  const spike = { "": "", "not planted": "spike not planted" }[r.spike] ?? `spike on ${r.spike}`;
+  const known = [r.map, r.agent, r.side, spike, r.location && `at ${r.location}`.replace("at on", "on"),
+    r.allies_alive && r.enemies_alive && `${r.allies_alive}v${r.enemies_alive}`].filter(Boolean).join(", ");
+  $("did").textContent = answer.did === "other" ? "Your choice didn't match a mistake this site knows yet."
+    : answer.did ? `You ${answer.did}.` : "The AI couldn't tell from this clip.";
+  $("read").textContent = known && `${sample ? "" : "The AI saw: "}${known}.`;
+  $("why").hidden = !answer.did || answer.reason.startsWith("(");  // "(not written yet)"
+  $("reason").textContent = answer.reason;
+  $("see-pro").hidden = !p;
+  $("see-pro").textContent = p && `${p.name}'s path`;
+  $("pro-text").textContent = !p ? sentence(answer.problem) : p.why || (answer.pros.length > 1 ? "" : sentence(p.decision));  // the dropdown already says it
+  $("pro-note").textContent = p ? [`${p.name}${p.agent && ` on ${p.agent}`}, ${p.source}, ${p.players}.`,
+    "They were in the same spot as you.",
+    p.other_agent && "They played a different agent, so they may have had util you don't."].filter(Boolean).join(" ") : "";
+}
+function close() {
+  runs++; busy("");
+  stop(); mine?.close(); pro?.close();
+  mine = pro = clip = null; mode = "";
+  $("mine").replaceChildren(); $("pro").replaceChildren();
+  $("file").value = "";
+  $("review").hidden = true; $("setup").hidden = false;
+}
+
+$("file").onchange = () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  sample = false;
+  run(async () => {
+    busy("Getting the last 15 seconds");
+    const frames = await stills(file);
+    busy("Reading your clip. This can take a minute.");
+    return post("/read", { frames });
+  }, () => local($("mine"), file), undefined, 5);
+};
+$("both").onclick = () => playMine(clip.start, "lead");
+$("see-pro").onclick = playPro;
+$("see-mine").onclick = () => playMine(clip.point, "after");
+$("back").onclick = () => { if (sample) history.pushState(null, "", demo ? "?demo" : location.pathname); close(); };
+$("paths").onchange = choosePath;
+$("point").oninput = () => { clip.point = Number($("point").value); draw(); };
+/* Ready-made deaths, each with its own link (?death=1). ?demo hides the upload and explains the plan. */
+const demo = new URLSearchParams(location.search).has("demo");
+let deaths = [];
+function openDeath() {
+  const item = deaths[new URLSearchParams(location.search).get("death") - 1];
+  if (!$("review").hidden) close();
+  if (!item) return;
+  sample = true;
+  run(() => structuredClone(item.answer),
+    () => youtube($("mine"), item.youtube, item.death - LEAD_IN, () => { stop(); mode = ""; card(line("strong", "This stream can't play here")); }),
+    item.death, item.before);
+}
+async function samples() {
+  $("upload").hidden = demo;
+  $("plan").hidden = $("tour").hidden = !demo;
+  if (demo) {
+    $("lead").textContent = "Each example plays up to the decision that led to the death, then shows how a pro played the same spot.";
+    $("samples-title").textContent = "Pick a death";
+  }
+  deaths = await fetch("demo.json").then(reply => reply.ok ? reply.json() : []).catch(() => []);
+  $("samples").hidden = !deaths.length;
+  $("tour").disabled = !deaths.length;
+  $("deaths").replaceChildren(...deaths.map((item, i) => {
+    const button = document.createElement("button");
+    button.append(line("span", item.title));
+    if (demo) button.append(Object.assign(line("span", item.shows), { className: "small" }));
+    button.onclick = () => { history.pushState(null, "", `?${demo ? "demo&" : ""}death=${i + 1}`); openDeath(); };
+    return button;
+  }));
+  if (!runs) openDeath();  // unless they already added a clip
+}
+window.onpopstate = openDeath;
+/* Plays the first death by itself, about 35 seconds. Made for screen recording. */
+$("tour").onclick = async () => {
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  const first = $("deaths").firstElementChild;
+  $("tour").disabled = true;
+  await wait(2500);
+  first.classList.add("picked");
+  await wait(1200);
+  first.classList.remove("picked");
+  first.click();
+  for (let i = 0; i < 600 && !(mode === "pro" && pro?.time() > answer.pro.start + 14); i++) {
+    await wait(100);
+    if ($("review").hidden) break;  // they went back, or it failed to load
+  }
+  if (clip) $("answer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $("tour").disabled = false;
+};
+samples();
+</script>
+</body>
+</html>

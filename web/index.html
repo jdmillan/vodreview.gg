@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vodreview.gg | See why you died in Valorant</title>
+<meta name="description" content="Add a clip of your death. See the decision that got you killed, and what a pro did from the same spot.">
+<meta property="og:title" content="vodreview.gg">
+<meta property="og:description" content="See the decision that got you killed, and what a pro did from the same spot.">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+main { display: grid; gap: 80px; padding-top: 64px; }
+section > h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.15; letter-spacing: -.3px; margin-bottom: 32px; }
+.hero { display: grid; gap: 48px; align-items: center; }
+.hero > * { min-width: 0; }
+@media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.pitch { display: grid; gap: 24px; justify-items: start; }
+.pitch h1 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); letter-spacing: -1px; }
+.pitch h1 span { display: block; color: var(--pro); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* The example death: one decision, two paths. Labels are text, so they stay readable on phones. */
+.fork { position: relative; }
+.fork p { padding-left: 45%; text-align: right; }
+.fork .decision { position: absolute; left: 0; top: 50%; width: 41%; padding: 0; transform: translateY(-200%); }
+.fork circle { fill: var(--panel); stroke: var(--text); stroke-width: 4; }
+#example { display: grid; gap: 16px; padding: 24px; background: var(--panel); border-radius: var(--round); visibility: hidden; }
+#example.ready { visibility: visible; }
+.columns { display: grid; gap: 32px 24px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 600px) { #mistake-list { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .columns, #mistake-list { grid-template-columns: repeat(3, 1fr); } }
+.columns li { padding-top: 16px; border-top: 1px solid var(--line); }
+.columns p { color: var(--soft); }
+.steps { counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps h3::before { content: counter(step) ". "; color: var(--pro); }
+#example h3 { font-size: 1rem; }
+.last { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; padding: clamp(24px, 4vw, 48px); background: var(--panel); border-radius: var(--round); }
+.last h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0; }
+footer { margin: 0; }
+</style>
+</head>
+<body>
+<header><a class="home" href="./"><svg viewBox="0 0 28 20" aria-hidden="true"><path class="trunk" d="M2 10h7"/><path class="theirs" d="M9 10c5 0 4-7 9-7h8"/><path class="mine" d="M9 10c5 0 4 7 9 7h8"/></svg>vodreview.gg</a></header>
+<main>
+  <section class="hero">
+    <div class="pitch">
+      <h1>Every coach tells you to think about why you died. <span>This shows you.</span></h1>
+      <p>Upload a clip of your death. vodreview.gg finds the decision that led to it, explains why it got you killed, and shows how a pro played the same spot.</p>
+      <div class="actions">
+        <a class="button main" href="review.html">Review my clip</a>
+        <a class="button" href="review.html?death=1">Watch an example</a>
+      </div>
+      <p class="small">Works with ranked clips from any map. Pro comparisons are added one spot at a time.</p>
+    </div>
+    <div id="example">
+      <p class="small">Example: retaking C through link on Haven, 4v5</p>
+      <div class="fork">
+        <p>The pro's path</p>
+        <p class="decision small">The decision</p>
+        <svg viewBox="0 0 1000 130" aria-hidden="true">
+          <path class="trunk" d="M12 65H400"/>
+          <path class="mine" d="M400 65C490 65 490 108 590 108H955"/>
+          <path class="theirs" d="M400 65C490 65 490 22 590 22H988"/>
+          <path class="cross" d="M968 98l20 20m0-20l-20 20"/>
+          <circle cx="400" cy="65" r="9"/>
+        </svg>
+        <p>You die here</p>
+      </div>
+      <div><h3>What you did</h3><p id="did"></p></div>
+      <div><h3>Why it got you killed</h3><p id="reason"></p></div>
+      <div><h3>What you could have done instead</h3><p id="instead"></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="columns steps">
+      <li><h3>Add your clip</h3><p>Choose a recording that ends with your death. There is no account to create and no form to fill in.</p></li>
+      <li><h3>Match it to a real round</h3><p>Your position, the players alive and the spike are compared with real pro rounds. Each one is watched and tagged by hand.</p></li>
+      <li><h3>Compare with a pro</h3><p>Your clip pauses at the decision. Then you watch a pro who was in the same spot, with similar numbers alive, make a different choice.</p></li>
+    </ol>
+  </section>
+
+  <section id="mistakes" hidden>
+    <h2>Mistakes it looks for</h2>
+    <ul class="columns" id="mistake-list"></ul>
+  </section>
+
+  <section class="last">
+    <h2>See why your last death happened</h2>
+    <a class="button main" href="review.html">Review my clip</a>
+  </section>
+  <footer class="small">Not endorsed by Riot Games.</footer>
+</main>
+<script>
+if (location.search) location.replace("review.html" + location.search);  // links from before this page existed
+// The example and the mistakes come from the same approved text as the review page. Run scripts/build_demo.py to update them.
+const $ = id => document.getElementById(id);
+const get = file => fetch(file).then(reply => reply.json());
+get("demo.json").then(([{ answer }]) => {
+  $("did").textContent = `You ${answer.did}.`;
+  $("reason").textContent = answer.reason;
+  const pro = answer.pros[0];
+  $("instead").textContent = pro.why.replaceAll(pro.name, "The pro") || `The pro retook ${pro.decision}.`;  // no pro names on this page
+  $("example").classList.add("ready");
+}).catch(() => {});  // without these files the page still works, with less on it
+get("mistakes.json").then(mistakes => {
+  $("mistake-list").replaceChildren(...mistakes.map(({ name, reason }) => {
+    const item = document.createElement("li"), title = document.createElement("h3"), text = document.createElement("p");
+    title.textContent = name; text.textContent = reason;
+    item.append(title, text);
+    return item;
+  }));
+  $("mistakes").hidden = false;
+}).catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+[
+ {
+  "name": "No trade",
+  "reason": "You took the fight with no teammate close enough to trade you. Even if you win it, you may be too low to help when your team arrives."
+ },
+ {
+  "name": "Repeek",
+  "reason": "The enemy had already seen you at this angle. When you peeked again, they were already aiming there."
+ },
+ {
+  "name": "Unused util",
+  "reason": "You still had util that could have cleared or blocked an angle. Without it, you had to win the fight on aim alone."
+ },
+ {
+  "name": "Bad timing",
+  "reason": "You went in before your team was ready. The enemies could all focus on you instead of splitting their attention."
+ },
+ {
+  "name": "Stayed after being seen",
+  "reason": "The enemy saw you, so they knew where to aim and could push you together. Moving would have made them find you again."
+ },
+ {
+  "name": "Open to too many angles",
+  "reason": "You moved into the open, where several enemies could see you at once. You can't fight them all at the same time."
+ }
+]
