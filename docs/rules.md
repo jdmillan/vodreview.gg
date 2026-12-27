@@ -84,6 +84,42 @@ Still to write: advice for being last alive, and for being out of time.
 | Reads per clip | 1 | Two reads that must agree would catch more wrong answers, and cost about twice as much |
 | Longest clip | 30 seconds, 50 MB | The spec says 30 to 60 seconds |
 
+## 6. Model plan (planned)
+
+Five separate parts instead of one big model, so it is clear which part is wrong.
+
+| Part | Question it answers | Tool | Status |
+|---|---|---|---|
+| Reader | What is on screen? | Vision AI | Built, not tested on real clips |
+| Info state | What did the player know, and how old is it? | Plain code | Planned |
+| Tendencies | What does this enemy usually do? | Counting first, neural net later | Planned, needs full matches (v3) |
+| Decision | What was chosen, and was it a mistake? | Rules first, trained model later | Draft rules |
+| Pro match | Which pro situations are most alike? | Closest-match search first, neural net later | Simple version built |
+
+**Info state.** Every fact is marked as seen now, seen earlier, can be worked out, or unknown. Advice may only use the first three, so a player is never blamed for something they couldn't know.
+
+**Tendencies.** Counts for each enemy across earlier rounds, always shown as raw counts, such as "3 of 4 rounds":
+- repeeks after being seen
+- pushes or holds after a plant
+- usual spots
+- when they use util
+- fights alone or with a teammate
+
+One short clip can't show these.
+
+**Pro match.** The first use of a neural net. It turns each situation into a list of numbers so that similar situations land close together. It learns from pairs a person has marked as alike or not alike.
+
+### Build order
+
+1. Test the reader on 10 real clips.
+2. Build the info state in code.
+3. Build closest match without a neural net. This is the score to beat.
+4. Tag more pro rounds. There are 4 today, and a few hundred are needed before training even a simple model.
+5. Train the matching net. Keep it only if it beats step 3 on matches it never saw.
+6. Add tendencies once full matches work.
+
+**Starting bar for the reader and rules together:** names the same mistake as a person on at least 7 of 10 clips, and says it can't tell when it isn't sure.
+
 ## How a rule gets tuned
 
 1. Write down the right answer for each clip before seeing what the tool says.
