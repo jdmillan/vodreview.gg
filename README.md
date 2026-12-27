@@ -2,7 +2,9 @@
 
 **Every coach tells you to think about why you died. This shows you.**
 
-A Valorant tool in progress. You upload a clip of your death. It shows what you did, why it got you killed, and what a pro did from the same spot.
+A Valorant tool in progress that reviews the decision behind a death: what you chose, why it was a mistake, what information you had in that moment, and how pros handled similar situations.
+
+**The goal:** read the whole situation, including enemy tendencies and habits from earlier rounds, and compare it with real pro decisions as accurately as possible. Reading tendencies isn't built yet. What works today is under [Where it stands](#where-it-stands).
 
 ![Landing page with an example: what you did, why it got you killed, and what a pro did instead](docs/landing.png)
 
