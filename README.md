@@ -23,9 +23,12 @@ Pro rounds are tagged from public videos and checked by a person. AI can help dr
 ## Where it stands
 
 - Working on one computer: the landing page, the review page with two hand-entered examples, the matching, and the checks on the pro round data.
+- New and still separate from the website: `POST /read-clip`, which turns a clip into a 74-slot record of the round. It is tested with fake AI answers only.
 - Four pro rounds are tagged, all Haven C retakes.
 - Not tested yet: how well the AI reads real clips. That test comes next, and it decides whether the idea holds up.
 - Not online yet.
+
+The rules I plan to tune, and how I will test them, are in [docs/rules.md](docs/rules.md).
 
 **Known limits.** A clip can't show comms, missed sounds, or what the player was thinking. Rounds have too many variables to say what would have won. The goal is smaller: point out one avoidable mistake and show how a pro handled the same spot.
 
@@ -40,6 +43,14 @@ python3 -m venv .venv
 ```
 
 Then open http://localhost:8431. The examples are free to watch. Reviewing your own clip needs `ant auth login` or an `ANTHROPIC_API_KEY` ([setup](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)), and each clip costs API credits.
+
+To try the clip reader by itself, install ffmpeg, then run:
+
+```bash
+.venv/bin/python scripts/api.py
+```
+
+Open http://localhost:8432/docs, click `POST /read-clip`, then "Try it out", choose a clip and click "Execute". It takes mp4, mov or webm, up to 30 seconds and 50 MB. Still images from the clip go to Claude. The clip and the images are deleted from this computer after each request.
 
 Not endorsed by Riot Games.
 

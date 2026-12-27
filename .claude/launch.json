@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    {"name": "review-page", "runtimeExecutable": ".venv/bin/python", "runtimeArgs": ["scripts/serve.py"], "port": 8431}
+    {"name": "review-page", "runtimeExecutable": ".venv/bin/python", "runtimeArgs": ["scripts/serve.py"], "port": 8431},
+    {"name": "clip-reader", "runtimeExecutable": ".venv/bin/python", "runtimeArgs": ["scripts/api.py"], "port": 8432}
   ]
 }

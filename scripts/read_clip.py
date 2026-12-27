@@ -68,14 +68,14 @@ the agents still alive: the player's team on the left, enemies on the right.
 Answer "unsure" for anything the frames do not clearly show. "unsure" is always better than a guess."""
 
 
-def get_frames(clip):
-    """Return JPEG bytes for the last SECONDS of the clip."""
+def get_frames(clip, seconds=SECONDS, fps=FPS, input_format=()):
+    """Return JPEG bytes for the last part of the clip."""
     if not Path(clip).is_file():
         raise ValueError(f"{clip}: not a file on this computer")
     with tempfile.TemporaryDirectory() as folder:
         result = subprocess.run(
-            ["ffmpeg", "-nostdin", "-v", "error", "-sseof", f"-{SECONDS}", "-i", str(Path(clip).resolve()),
-             "-map", "0:v:0", "-vf", f"fps={FPS},scale=-2:'min(720,ih)'", "-q:v", "3", "%04d.jpg"],
+            ["ffmpeg", "-nostdin", "-v", "error", *input_format, "-sseof", f"-{seconds}", "-i", str(Path(clip).resolve()),
+             "-map", "0:v:0", "-vf", f"fps={fps},scale=-2:'min(720,ih)'", "-q:v", "3", "%04d.jpg"],
             cwd=folder, capture_output=True, text=True)
         frames = [path.read_bytes() for path in sorted(Path(folder).glob("*.jpg"))]
     if result.returncode or not frames:
@@ -83,7 +83,7 @@ def get_frames(clip):
     return frames
 
 
-def read_once(client, frames):
+def read_once(client, frames, schema=SCHEMA, prompt=PROMPT):
     images = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
                                            "data": base64.standard_b64encode(frame).decode()}}
               for frame in frames]
@@ -93,8 +93,8 @@ def read_once(client, frames):
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",  # another Claude model answers if this one declines
         cache_control={"type": "ephemeral"},  # makes the second read cheaper
-        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}},
-        messages=[{"role": "user", "content": [*images, {"type": "text", "text": PROMPT}]}],
+        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema}},
+        messages=[{"role": "user", "content": [*images, {"type": "text", "text": prompt}]}],
     )
     if response.stop_reason != "end_turn":
         raise ValueError(f"no usable answer ({response.stop_reason})")
