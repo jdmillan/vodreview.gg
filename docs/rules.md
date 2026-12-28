@@ -109,6 +109,21 @@ One short clip can't show these.
 
 **Pro match.** The first use of a neural net. It turns each situation into a list of numbers so that similar situations land close together. It learns from pairs a person has marked as alike or not alike.
 
+**Pro percentages (v2).** Once enough pro VODs are tagged, group the rounds that are like the player's situation and show what pros did in them. FAKE numbers, only to show the format:
+
+| What pros did | How often | How often it worked for them |
+|---|---|---|
+| Waited for a teammate, then went | 12 of 20 (60%) | 8 of 12 (67%) |
+| Used util, then went alone | 5 of 20 | 2 of 5 |
+| Saved | 3 of 20 | Counted separately |
+
+Each row links to the pro clips behind it. Rules for these numbers:
+- Always show the raw count. Hide the percentage when it is out of fewer than about 10 rounds.
+- Log every matching round in a match, including losses and saves. Only picking good clips would make every play look like it works.
+- Count a round only if it is close enough on the 8 questions. How close is a rule to tune.
+- Show results with and without rounds won mostly by aim.
+- Say "how often it worked for pros," never "the right decision" or "your chance to win."
+
 ### Build order
 
 1. Test the reader on 10 real clips.
@@ -116,7 +131,8 @@ One short clip can't show these.
 3. Build closest match without a neural net. This is the score to beat.
 4. Tag more pro rounds. There are 4 today, and a few hundred are needed before training even a simple model.
 5. Train the matching net. Keep it only if it beats step 3 on matches it never saw.
-6. Add tendencies once full matches work.
+6. Show pro percentages for groups with enough rounds.
+7. Add tendencies once full matches work.
 
 **Starting bar for the reader and rules together:** names the same mistake as a person on at least 7 of 10 clips, and says it can't tell when it isn't sure.
 
