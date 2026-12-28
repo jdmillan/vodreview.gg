@@ -1,4 +1,4 @@
-"""Run: python3 scripts/test_serve.py   (the round here is FAKE)"""
+"""Run: PYTHONPATH=scripts .venv/bin/python tests/test_serve.py   (the round here is FAKE)"""
 import base64
 
 import serve
@@ -12,7 +12,7 @@ assert [good["pros"][0][name] for name in ("name", "start", "youtube")] == ["FAK
 # Only rounds tied for closest player counts come back, best time first.
 several = result(FORM, [pro("late", "3", "3", time="5"), pro("on time", "2", "4"), pro("further", "3", "4")])
 assert [row["name"] for row in several["pros"]] == ["on time", "late"]
-assert f"| No trade | {good['reason']} |" in (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+assert f"| No trade | {good['reason']} |" in (Path(__file__).resolve().parent.parent / "docs" / "spec.md").read_text(encoding="utf-8")
 # A pro from another spot never shows, even for the same mistake.
 alone = FORM | {"location": "C long", "what_player_did": "pushed without a teammate close enough to trade"}
 assert not result(alone, [pro("same mistake", "2", "3", mistake_it_answers="no trade")])["pros"]

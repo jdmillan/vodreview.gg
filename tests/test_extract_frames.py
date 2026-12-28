@@ -1,4 +1,4 @@
-"""Run: python3 scripts/test_extract_frames.py   (uses a generated FAKE video)"""
+"""Run: PYTHONPATH=scripts .venv/bin/python tests/test_extract_frames.py   (uses a generated FAKE video)"""
 import subprocess
 import tempfile
 from pathlib import Path

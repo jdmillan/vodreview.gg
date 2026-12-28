@@ -1,4 +1,4 @@
-"""Run: .venv/bin/python scripts/test_api.py   (FAKE videos and FAKE AI answers, no API cost)"""
+"""Run: PYTHONPATH=scripts .venv/bin/python tests/test_api.py   (FAKE videos and FAKE AI answers, no API cost)"""
 import json
 import subprocess
 import tempfile

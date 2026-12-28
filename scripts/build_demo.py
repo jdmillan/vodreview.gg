@@ -39,7 +39,7 @@ def build(rounds):
 if __name__ == "__main__":
     demo = build(load(DATA / "pro_rounds.csv"))
     (WEB / "demo.json").write_text(json.dumps(demo, indent=1) + "\n", encoding="utf-8")
-    # Only mistakes with an approved reason in the README.
+    # Only mistakes with an approved reason in docs/spec.md.
     mistakes = [{"name": name, "reason": reason(action)} for action, name in MISTAKES.items()]
     mistakes = [item for item in mistakes if not item["reason"].startswith("(")]
     (WEB / "mistakes.json").write_text(json.dumps(mistakes, indent=1) + "\n", encoding="utf-8")

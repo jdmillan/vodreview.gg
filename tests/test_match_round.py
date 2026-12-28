@@ -1,4 +1,4 @@
-"""Run: python3 scripts/test_match_round.py   (all rounds here are FAKE)"""
+"""Run: PYTHONPATH=scripts .venv/bin/python tests/test_match_round.py   (all rounds here are FAKE)"""
 from check_pro_rounds import ALLOWED, COLUMNS
 from match_round import MISTAKES, closest, describe, link, reason
 from read_clip import FIELDS
@@ -59,7 +59,7 @@ text = describe(FORM, [good])
 assert "Different agent" in text and "&t=100s" in text and "(not written yet)" in text
 assert "no pro round for this yet" in describe(FORM, [])
 
-# Reasons come only from the README table.
+# Reasons come only from the table in docs/spec.md.
 readme = "| Mistake | Reason shown |\n|---|---|\n| No trade | FAKE reason. |\n| Repeek | (write this) |"
 assert reason("pushed without a teammate close enough to trade", readme) == "FAKE reason."
 assert reason("repeeked a known angle", readme) == "(not written yet)"

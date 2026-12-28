@@ -24,7 +24,7 @@ REQUIRED = (
     "video_url timestamp_seconds pro_name source map site location decision mistake_it_answers"
 ).split()
 OPTIONAL = {"pro_reason", "notes"}  # blank is normal, so no warning
-# Allowed values from the README. v1 is Haven C only. allies_alive counts the pro.
+# Allowed values from docs/spec.md. v1 is Haven C only. allies_alive counts the pro.
 ALLOWED = {
     "source": ("ranked", "vct"),
     "map": ("Haven",),

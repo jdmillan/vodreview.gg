@@ -1,4 +1,4 @@
-"""Run: python3 scripts/test_check_pro_rounds.py   (all rows here are FAKE)"""
+"""Run: PYTHONPATH=scripts .venv/bin/python tests/test_check_pro_rounds.py   (all rows here are FAKE)"""
 import csv
 import tempfile
 from pathlib import Path

@@ -12,7 +12,7 @@ from check_pro_rounds import REQUIRED, video_key
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 MAX_PLAYER_GAP = 1  # most players either team can be off by. Raise it to match more loosely.
-# What the form says the player did -> its row in the README's reason table.
+# What the form says the player did -> its row in the reason table in docs/spec.md.
 MISTAKES = {
     "pushed without a teammate close enough to trade": "No trade",
     "repeeked a known angle": "Repeek",
@@ -82,9 +82,9 @@ def link(row):
     return f"https://www.youtube.com/watch?v={video_id}&t={seconds}s"
 
 
-def reason(action, readme=None):
-    """Return the approved reason from the README, or a note that there is none."""
-    text = readme if readme is not None else (DATA.parent / "README.md").read_text(encoding="utf-8")
+def reason(action, spec=None):
+    """Return the approved reason from docs/spec.md, or a note that there is none."""
+    text = spec if spec is not None else (DATA.parent / "docs" / "spec.md").read_text(encoding="utf-8")
     mistake = MISTAKES.get(action)
     if not mistake:
         return "(no reason for this one)"

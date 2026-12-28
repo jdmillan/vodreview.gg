@@ -1,4 +1,4 @@
-"""Run: python3 scripts/test_read_clip.py   (FAKE video and FAKE Claude answers, no API cost)"""
+"""Run: PYTHONPATH=scripts .venv/bin/python tests/test_read_clip.py   (FAKE video and FAKE Claude answers, no API cost)"""
 import csv
 import json
 import subprocess
