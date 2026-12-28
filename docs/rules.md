@@ -136,6 +136,27 @@ Each row links to the pro clips behind it. Rules for these numbers:
 - Show results with and without rounds won mostly by aim.
 - Say "how often it worked for pros," never "the right decision" or "your chance to win."
 
+### Methods to try
+
+Each method has to earn its place. The simple version comes first, and a trained one replaces it only if it does better on matches it never saw. Nothing here is trained yet.
+
+| Method | Job here | When |
+|---|---|---|
+| Fine-tuning (ResNet18) | Tell alive from dead in one image, to find death times in a full recording | First, after labeling 5 to 10 recorded games |
+| Decision tree | Predict what a pro would do from the facts of the round. Its rules can be read, so the reason stays visible | A few hundred tagged pro rounds |
+| Logistic regression, random forest | Compare against the decision tree on the same matches | Same |
+| Embeddings | Turn each situation into numbers so similar ones land close together. This is the matching net above | Same |
+| K-means clustering | Group common situations | Same |
+
+**Already used:** a pretrained vision model reads the clip, and plain code looks up the closest real pro round. That lookup is a hand-written version of nearest neighbor search.
+
+**Left out for now:**
+- Kubernetes, microservices and an API gateway: they solve traffic and team-size problems this project doesn't have.
+- Vector database: plain Python can search a few hundred rounds.
+- Quantization: ResNet18 is already small.
+- AI agents: every review follows the same fixed steps.
+- Reinforcement learning: it needs a simulator and a huge number of practice rounds.
+
 ### Build order
 
 1. Test the reader on 10 real clips.
@@ -158,6 +179,14 @@ Each row links to the pro clips behind it. Rules for these numbers:
 Split clips by match, never by frame. Otherwise the test clips look too much like the ones used for tuning.
 
 **First test:** 10 ranked death clips. Count how many slots and how many mistakes the AI gets right. Slots it often gets wrong are left out of the advice.
+
+**Where the clips come from:** full recordings of my own ranked games, at 1080p with the minimap visible.
+1. Write down the time of each death.
+2. Cut a 15 second clip that ends right at each death, since the reader looks at the last 10 seconds.
+3. Test one clip first, then the rest.
+4. Use the same recordings later to train the alive-or-dead detector. One recording counts as one match.
+
+This is for testing only. Uploading a full match to the site is still planned for v3.
 
 ## What "accurate" means here
 

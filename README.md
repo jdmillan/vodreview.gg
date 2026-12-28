@@ -34,6 +34,8 @@ Pro rounds are tagged from public videos and checked by a person. AI can help dr
 | Group similar situations | Learns which differences matter | Planned, needs a few hundred tagged rounds |
 | Learn enemy tendencies | Finds patterns across rounds | Planned, needs full matches |
 
+The methods I plan to try, and the ones I'm leaving out, are in [docs/rules.md](docs/rules.md#methods-to-try).
+
 **Where it stays out: the advice.** A neural net can give an answer without a clear reason, and the point of this tool is the reason. Models find the facts and the similar rounds. Readable rules and real pro clips do the explaining.
 
 What I hold it to:
