@@ -38,7 +38,17 @@ This is a drawing, not a real round. In the app, your own clip plays up to the d
 
 **Today:** only through Claude, a pretrained model that reads the still images. Matching and checks are plain code. No model has been trained for this project yet.
 
-**Planned:** a small model that spots when the player died comes first, then a minimap reader, then grouping similar situations and learning enemy tendencies. Each one stays only if it beats the simple version on matches it never saw. See [methods to try](docs/rules.md#methods-to-try).
+| Method | Where it applies | Status |
+|---|---|---|
+| Pretrained vision AI (Claude) | Reads still images and fills in the round: map, spot, players alive, what the player did | In use, not tested on real clips |
+| Transfer learning with a CNN (ResNet18, fast.ai) | Tells alive from dead in one image, to find every death in a full recording | Next. I'll train it myself, not started yet |
+| Object detection (RF-DETR Small) | Finds player and spike icons on the minimap | Planned |
+| Text recognition (OCR, such as PaddleOCR) | Reads the timer, score and killfeed names | Planned |
+| Embeddings, learned from pairs marked alike or not alike | Puts similar situations close together, to find the best pro round | Planned, needs a few hundred tagged rounds |
+| Sequence model | Learns enemy habits across the rounds of a match | Later, needs full matches. Plain counting comes first |
+| Sound classification | Hears footsteps, util and the spike, which images can't show | Idea |
+
+Each trained model stays only if it beats the simple version on matches it never saw. Predicting what a pro would do starts with a decision tree. That is machine learning but not deep learning, and its rules can be read. More in [methods to try](docs/rules.md#methods-to-try).
 
 **Where it stays out: the advice.** A neural net can give an answer without a clear reason, and the point of this tool is the reason. Models find the facts and the similar rounds. Readable rules and real pro clips do the explaining.
 
@@ -55,7 +65,7 @@ This is a drawing, not a real round. In the app, your own clip plays up to the d
 Neither of these is built yet.
 
 1. **The database.** Tagged pro rounds, the situations players get stuck in, and submitted rounds, in one place instead of a single CSV file. More tagged rounds matter most: there are 4 today, and a few hundred are needed to train on pro decisions.
-2. **The first deep learning model.** I'm training it myself: a ResNet18, fine-tuned in fast.ai on Google Colab, that tells alive from dead in one image. It will find every death in a full recording. The training images come from my own ranked games.
+2. **The first deep learning model.** I'll train it myself: a ResNet18, fine-tuned in fast.ai on Google Colab, that tells alive from dead in one image. It will find every death in a full recording. The training images come from my own ranked games.
 
 The steps are in the [project spec](docs/spec.md#next-up-database-and-first-model).
 
