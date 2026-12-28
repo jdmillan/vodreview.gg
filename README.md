@@ -24,7 +24,7 @@ Pro rounds are tagged from public videos and checked by a person. AI can help dr
 
 ## How deep learning is used
 
-**Today:** only through Claude, a pretrained model that reads the still images. Matching and checks are plain code. I haven't trained a model of my own yet.
+**Today:** only through Claude, a pretrained model that reads the still images. Matching and checks are plain code. No model has been trained for this project yet.
 
 | Job | Why deep learning fits | Status |
 |---|---|---|
