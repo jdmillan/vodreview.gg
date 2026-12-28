@@ -22,6 +22,27 @@ This is a drawing, not a real round. In the app, your own clip plays up to the d
 
 Pro rounds are tagged from public videos and checked by a person. AI can help draft the explanations, but none are shown until a person approves them.
 
+## How deep learning is used
+
+**Today:** only through Claude, a pretrained model that reads the still images. Matching and checks are plain code. I haven't trained a model of my own yet.
+
+| Job | Why deep learning fits | Status |
+|---|---|---|
+| Read the clip | Turning pixels into facts is hard to write as rules | In use, not tested on real clips |
+| Spot when the player died | A yes or no from one image, a good first model to train | Planned, first |
+| Find icons on the minimap | The same small shapes every time | Planned |
+| Group similar situations | Learns which differences matter | Planned, needs a few hundred tagged rounds |
+| Learn enemy tendencies | Finds patterns across rounds | Planned, needs full matches |
+
+**Where it stays out: the advice.** A neural net can give an answer without a clear reason, and the point of this tool is the reason. Models find the facts and the similar rounds. Readable rules and real pro clips do the explaining.
+
+What I hold it to:
+- **It teaches.** After the match only, never live.
+- **It is honest.** It says "unknown" instead of guessing, and links the pro clips behind an answer.
+- **It is fair.** Players are judged only on what they could have known.
+- **It is private.** Clips are not saved or used for training unless the player agrees.
+- **It is proven.** A trained model stays only if it beats the simple version on matches it never saw.
+
 ## Where it stands
 
 - Working on one computer: the landing page, the review page with two hand-entered examples, the matching, and the checks on the pro round data.
