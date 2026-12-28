@@ -37,6 +37,39 @@ Store 74, decide on few. A slot is used for advice only after a test shows that 
 
 The AI is asked about 58 slots. The other 16 always come back as `unknown`.
 
+### Where each slot comes from
+
+The names match [scripts/round_record.py](../scripts/round_record.py), which is the real list. Where to look is my plan and hasn't been checked against real clips yet.
+
+| Slots | Where to look |
+|---|---|
+| `map` | Minimap shape, main view |
+| `side` | Main view and minimap: who has the spike, who is defending |
+| `spike_state`, `spike_spot` | Top bar for planted or not, minimap and main view for where |
+| `time_left` | Round timer in the top bar. It is hidden after the plant, so this often stays `unknown` |
+| `score` | Top bar |
+| `allies_alive`, `enemies_alive` | Agent portraits in the top bar, killfeed |
+| `location` | Minimap, main view |
+| `agent`, `util_left`, `ultimate_ready` | Ability bar at the bottom |
+| `health`, `armor` | Bottom of the screen |
+| `weapon` | Main view, ammo count at the bottom |
+| `aim_direction` | Main view, view cone on the minimap |
+| `teammates`: `location`, `agent` | Minimap icons, top bar portraits |
+| `teammates`: `health`, `weapon`, `util_left` | Main view, or the scoreboard if it was opened. Often `unknown` |
+| `enemies`: `location` | Main view, minimap when the team can see them |
+| `enemies`: `agent`, `weapon` | Main view, top bar portraits, killfeed |
+| `enemies_seen` | Main view and minimap, across several images |
+| `enemy_knows_position` | Judged from several images: shots traded, or being seen |
+| `allied_util_active`, `enemy_util_active` | Main view, minimap for smokes |
+| `angles_exposed` | Judged from the player's spot and the main view |
+| `last_contact` | Several images compared |
+| `nearest_teammate` | Distance on the minimap |
+| `enemies`: `health`, `util_left` | Not filled today. Not shown to the player during a round |
+| `noise_made`, `sounds_heard`, `comms` | Not filled today. Needs the clip's sound, and comms only if they were recorded |
+| `own_aim_skill`, `enemy_aim_skill`, `own_habits` | Not filled today. Needs many games |
+
+A record is returned after each read and isn't saved anywhere yet.
+
 ## 2. The 8 questions (planned)
 
 | Question | Worked out from | Rule to tune |
