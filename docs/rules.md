@@ -84,6 +84,18 @@ Still to write: advice for being last alive, and for being out of time.
 | Reads per clip | 1 | Two reads that must agree would catch more wrong answers, and cost about twice as much |
 | Longest clip | 30 seconds, 50 MB | The spec says 30 to 60 seconds |
 
+### Seeing clips better (planned)
+
+Today ffmpeg cuts the still images and Claude reads them. These come after the first real test, and each one stays only if it gets more slots right on the same clips:
+
+1. Zoom in on the minimap, top bar and ability bar. They are small, and many slots depend on them.
+2. Keep full 1080p. Images are shrunk to 720p today.
+3. Take more frames near the decision, so a quick peek isn't missed.
+
+Clips should be recorded at 1080p with nothing covering the minimap.
+
+**Google Colab** is for training, not for reading clips. It comes in when there is a model to train: the alive-or-dead detector, the minimap reader and the matching net.
+
 ## 6. Model plan (planned)
 
 Five separate parts instead of one big model, so it is clear which part is wrong.
