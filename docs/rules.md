@@ -83,6 +83,41 @@ A record is returned after each read and isn't saved anywhere yet.
 | Open to one angle or several? | angles exposed | How many angles is too many |
 | Is your team ready? | teammates' spots | How many teammates, and how close |
 
+### The core rule: only what the player could know
+
+Judge a player only on what they could see, hear or work out at that moment. Advice comes from two places:
+
+| Source | Examples | How it is used |
+|---|---|---|
+| Information they had | Minimap, killfeed, spike, timer, util, sounds | As a fact: "Three enemies had shown A" |
+| Game sense | Someone is unaccounted for, or has had time to rotate | As a conclusion from those facts: "One could be lurking" |
+
+- Anything they couldn't have known is never used against them. If a hidden enemy kills them, the tool can't say they should have known that enemy was there. It can say one enemy was unaccounted for.
+- The tool knows what was on screen, not what the player noticed. Say "the minimap showed three on A," never "you ignored it."
+- An opening is shown as an opening, never as a round that would have been won.
+
+### Six game sense questions (planned)
+
+What a good player keeps asking during a round. The review shows which question was missed, so the player learns a habit and not just one mistake.
+
+| Question | Worked out from | Needs |
+|---|---|---|
+| Who is unaccounted for? | Enemies alive minus enemies seen recently | Timeline |
+| Where could they be by now? | Last seen spot plus travel time | Timeline, map zones, travel times |
+| What do they know about me? | Whether the player was seen, shot or made noise | Timeline, sound for noise |
+| Can someone trade me? | Distance to the nearest teammate | Minimap |
+| What does the clock force? | Time left and spike state | Timer |
+| Is there an opening right now? | Where enemies just showed numbers or used util | Timeline, travel times |
+
+The third, fourth and fifth overlap with the 8 questions above. The others are new, and they need positions tracked across the round instead of one moment.
+
+**FAKE example, only to show the format:**
+- **You had:** 4 enemies alive, 3 seen on A.
+- **Ask yourself:** where is the fourth?
+- **What happened:** you crossed garage without checking it.
+
+**First one to build:** "Who is unaccounted for?" Before any code, write the timeline of one real death by hand and see whether the answer is useful.
+
 ## 3. Advice rules (draft)
 
 JD has not approved this wording. It must not appear on the site until that happens.
