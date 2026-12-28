@@ -8,6 +8,7 @@
 
 - [Development](development.md): folder layout, tests, and how the pieces fit together.
 - [Rules to tune](rules.md): the 74 slots, where each one comes from, the matching rules, and the model plan.
+- [Datasets](datasets.md): public Valorant data that could help training, with licenses and problems.
 - [Project spec](spec.md): the full plan, version by version, and the approved mistake reasons.
 - [Pro round candidates](../data/pro_round_candidates.md): videos that may hold rounds worth tagging.
 

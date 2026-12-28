@@ -48,7 +48,7 @@ This is a drawing, not a real round. In the app, your own clip plays up to the d
 | Sequence model | Learns enemy habits across the rounds of a match | Later, needs full matches. Plain counting comes first |
 | Sound classification | Hears footsteps, util and the spike, which images can't show | Idea |
 
-Each trained model stays only if it beats the simple version on matches it never saw. Predicting what a pro would do starts with a decision tree. That is machine learning but not deep learning, and its rules can be read. More in [methods to try](docs/rules.md#methods-to-try).
+Each trained model stays only if it beats the simple version on matches it never saw. Predicting what a pro would do starts with a decision tree. That is machine learning but not deep learning, and its rules can be read. More in [methods to try](docs/rules.md#methods-to-try) and the [dataset shortlist](docs/datasets.md).
 
 **Where it stays out: the advice.** A neural net can give an answer without a clear reason, and the point of this tool is the reason. Models find the facts and the similar rounds. Readable rules and real pro clips do the explaining.
 
