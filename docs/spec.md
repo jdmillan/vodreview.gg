@@ -59,7 +59,7 @@ Also in v1:
 
 ### Not in v1
 - Percentages or impact scores
-- Custom trained models
+- Custom trained models on the site. Training the first one now is fine, see [Next up](#next-up-database-and-first-model)
 - Full match uploads
 - Other maps or sites
 - Scrims, customs, tournaments, or other modes from users
@@ -206,6 +206,32 @@ When numbers go live:
 - **PyCharm:** reading diffs, running, debugging
 - **Colab:** training
 - API keys live in `.env`. Keep `.env`, videos, and frames out of Git
+
+## Next up: database and first model
+
+Two tracks that can run side by side. Neither is built yet.
+
+**Database**
+- [ ] Choose the database **(open)**
+- [ ] Create the tables: pro_rounds, clips, situations, submissions
+- [ ] Move the 4 tagged rounds over from `data/pro_rounds.csv` and keep the same checks
+- [ ] Point the matching at the database
+- [ ] Save a situation when no pro round matches it. Save the clip only if the player agreed
+- [ ] Keep tagging pro rounds, first to 10 to 15, then toward a few hundred
+
+Videos and frames stay out of the database. Pro rounds are links with timestamps.
+
+**First model: alive or dead**
+- [ ] Record 7 ranked games at 1080p, mixed maps, including Haven
+- [ ] Pull 1 frame per second with `scripts/extract_frames.py`
+- [ ] Label about 300 alive and 300 dead or spectating
+- [ ] Set 2 full games aside for the final test and label every frame before seeing predictions
+- [ ] Use 1 of the other 5 to check progress and the other 4 to train
+- [ ] Fine-tune ResNet18 in fast.ai on Colab
+- [ ] Measure precision and recall on the 2 test games
+- [ ] Add games only while the score keeps rising
+
+It goes into the tool only if it finds deaths reliably on games it never saw. The model that predicts what a pro would do comes later, because it needs the database to fill up first.
 
 ## Build order
 

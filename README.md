@@ -50,6 +50,15 @@ This is a drawing, not a real round. In the app, your own clip plays up to the d
 - **Not tested yet:** how well the AI reads real clips. That test comes next, and it decides whether the idea holds up.
 - **Not online yet.**
 
+### Next up
+
+Neither of these is built yet.
+
+1. **The database.** Tagged pro rounds, the situations players get stuck in, and submitted rounds, in one place instead of a single CSV file. More tagged rounds matter most: there are 4 today, and a few hundred are needed to train on pro decisions.
+2. **The first deep learning model.** I'm training it myself: a ResNet18, fine-tuned in fast.ai on Google Colab, that tells alive from dead in one image. It will find every death in a full recording. The training images come from my own ranked games.
+
+The steps are in the [project spec](docs/spec.md#next-up-database-and-first-model).
+
 **Known limits.** A clip can't show comms, missed sounds, or what the player was thinking. Rounds have too many variables to say what would have won. The goal is smaller: point out one avoidable mistake and show how a pro handled the same spot.
 
 ## Get started
