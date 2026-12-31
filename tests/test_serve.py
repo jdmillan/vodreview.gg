@@ -3,7 +3,7 @@ import base64
 
 import serve
 from pathlib import Path
-from read_clip import FIELDS
+from read_clip import ADVICE, FIELDS
 from serve import read_frames, result
 from test_match_round import FORM, pro
 
@@ -22,10 +22,20 @@ assert not junk["pros"] and junk["problem"]
 assert result({}, [])["problem"]
 # Frames from the page: both reads must agree, and only JPEGs get through.
 jpeg = base64.b64encode(b"\xff\xd8FAKE").decode()
-reads = [FORM, FORM | {"enemies_alive": "unsure"}]
-serve.read_once = lambda client, images: reads[len(images) - 1]
-assert read_frames(None, [jpeg]) == {name: FORM[name] for name in FIELDS}
-assert read_frames(None, [jpeg] * 2)["enemies_alive"] == ""
+TIPS = {name: f"FAKE {name}" for name in ADVICE}
+FULL = FORM | TIPS
+def fake_reads(*answers):
+    answers = iter(answers)
+    serve.read_once = lambda client, images, schema, prompt: next(answers)
+    return read_frames(None, [jpeg])
+assert fake_reads(FULL, FULL) == {name: FULL[name] for name in (*FIELDS, *ADVICE)}
+assert result(FULL, [])["advice"] == TIPS and result({}, [])["advice"] == dict.fromkeys(ADVICE, "")
+# Advice goes away when the reads disagree on what it is about.
+split = fake_reads(FULL, FULL | {"enemies_alive": "unsure"})
+assert split["enemies_alive"] == split["round_effect"] == "" and split["better_choice"]
+split = fake_reads(FULL, FULL | {"what_player_did": "repeeked a known angle"})
+assert not any(split[name] for name in ADVICE)
+assert fake_reads(FULL | {"you_knew": "Unsure."}, FULL)["you_knew"] == ""
 for bad in (None, [], [jpeg] * 41, ["not base64!"], [base64.b64encode(b"GIF89a").decode()]):
     try:
         read_frames(None, bad)

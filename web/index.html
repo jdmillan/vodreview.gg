@@ -3,121 +3,309 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vodreview.gg | See why you died in Valorant</title>
-<meta name="description" content="Add a clip of your death. See the decision that got you killed, and what a pro did from the same spot.">
-<meta property="og:title" content="vodreview.gg">
-<meta property="og:description" content="See the decision that got you killed, and what a pro did from the same spot.">
+<title>vodreview.gg | See what you could have done instead</title>
+<meta name="description" content="Upload a clip of your Valorant death and see what you could have done instead, from a pro who was in the same spot.">
 <link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400..600&family=Manrope:wght@400..700&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
-main { display: grid; gap: 80px; padding-top: 64px; }
-section > h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.15; letter-spacing: -.3px; margin-bottom: 32px; }
-.hero { display: grid; gap: 48px; align-items: center; }
-.hero > * { min-width: 0; }
-@media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.pitch { display: grid; gap: 24px; justify-items: start; }
-.pitch h1 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); letter-spacing: -1px; }
-.pitch h1 span { display: block; color: var(--pro); }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.band { padding-block: 112px; }
+.paper { background: var(--paper); }
+.hero p { margin: 24px 0 32px; font-size: 18px; color: #e9e6dd; }
+.hero .button { background: var(--chalk); border-color: var(--chalk); color: var(--ink); }
+.hero .button:hover { background: #fff; }
 
-/* The example death: one decision, two paths. Labels are text, so they stay readable on phones. */
-.fork { position: relative; }
-.fork p { padding-left: 45%; text-align: right; }
-.fork .decision { position: absolute; left: 0; top: 50%; width: 41%; padding: 0; transform: translateY(-200%); }
-.fork circle { fill: var(--panel); stroke: var(--text); stroke-width: 4; }
-#example { display: grid; gap: 16px; padding: 24px; background: var(--panel); border-radius: var(--round); visibility: hidden; }
-#example.ready { visibility: visible; }
-.columns { display: grid; gap: 32px 24px; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 600px) { #mistake-list { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 900px) { .columns, #mistake-list { grid-template-columns: repeat(3, 1fr); } }
-.columns li { padding-top: 16px; border-top: 1px solid var(--line); }
-.columns p { color: var(--soft); }
-.steps { counter-reset: step; }
-.steps li { counter-increment: step; }
-.steps h3::before { content: counter(step) ". "; color: var(--pro); }
-#example h3 { font-size: 1rem; }
-.last { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; padding: clamp(24px, 4vw, 48px); background: var(--panel); border-radius: var(--round); }
-.last h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0; }
-footer { margin: 0; }
+.facts { display: grid; grid-template-columns: 1.2fr 1.1fr .9fr 1fr; margin-block: 0; }
+.facts div { padding: 36px 28px; border-left: 1px solid var(--stone); }
+.facts div:first-child { padding-left: 0; border: 0; }
+.facts dt { color: var(--soft); font-size: 14px; }
+.facts dd { margin: 0; font: 500 2.125rem/1.1 "Cormorant Garamond", serif; }
+
+.split { display: grid; grid-template-columns: 5fr 1fr 5fr; }
+.split > :last-child { grid-column: 3; display: grid; gap: 20px; font-size: 18px; }
+
+.plan { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: start; }
+.maps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+.maps button { min-height: 44px; padding: 0 16px; }
+.maps button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.dive svg { display: block; width: 100%; height: 100%; cursor: pointer; }
+/* Green spots open a pro's clip */
+.spot { outline: none; }
+.spot circle { fill: #fff; stroke: var(--ink); stroke-width: 3; transition: r .16s; }
+.spot text { fill: #fff; stroke: var(--ink); stroke-width: 5; paint-order: stroke; font: 600 20px Manrope, sans-serif; text-anchor: middle; pointer-events: none; }
+.spot.clip circle { fill: #6fb58a; r: 14px; }
+.spot.near circle, .spot[aria-pressed=true] circle { r: 17px; }
+.spot[aria-pressed=true] circle { stroke: #fff; fill: var(--moss); }
+.spot:focus-visible circle { r: 20px; stroke: var(--clay); stroke-width: 7; }
+.dive { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--ink); border-radius: var(--radius); scroll-margin-top: 88px; }
+/* Click a spot: a marker lands, the camera drops into that room, and the clip opens there. "in" runs it, "live" shows the clip. */
+.dive svg { transition: transform .9s cubic-bezier(.6, 0, .3, 1), opacity .4s; }
+.dive.in svg { transform: scale(9); opacity: 0; transition: transform 1.1s cubic-bezier(.7, 0, .6, 1) .35s, opacity .4s 1.05s; pointer-events: none; }
+.dive.stay svg { transform: scale(3.2); opacity: 1; }  /* no clip from here: stop above the spot */
+.dive iframe { position: absolute; inset: 0; margin: auto; width: 100%; aspect-ratio: 16 / 9; border: 0; opacity: 0; transition: opacity .4s; }
+.dive.live iframe { opacity: 1; }
+.pin { fill: #fff; stroke: var(--clay); stroke-width: 6; opacity: 0; pointer-events: none; }
+.dive.in .pin { opacity: 1; animation: land .35s cubic-bezier(.2, 0, .2, 1); }
+@keyframes land { from { opacity: 0; r: 60px; } }
+.under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-top: 12px; }
+.under p { margin-right: auto; }
+.under button, .under .button { flex: none; }
+details { border-top: 1px solid var(--stone); }
+details:last-child { border-bottom: 1px solid var(--stone); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 18px; font: 500 1.625rem/1.2 "Cormorant Garamond", serif; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font: 400 1.5rem Manrope, sans-serif; color: var(--clay); transition: rotate .18s; }
+summary:hover { color: var(--moss); }
+details[open] summary::after { rotate: 45deg; }
+details p { padding-bottom: 24px; }
+
+.upload { background: var(--moss); color: #fff; }
+.upload .button { background: var(--chalk); border-color: var(--chalk); color: var(--ink); justify-self: start; }
+.upload .button:hover { background: #fff; }
+@media (max-width: 860px) {
+  .band { padding-block: 72px; }
+  .maps { flex-wrap: nowrap; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+  .maps button { flex: none; }
+  .under p { width: 100%; }
+  .spot text { display: none; font-size: 40px; stroke-width: 9; }
+  .spot.clip text, .spot[aria-pressed=true] text { display: block; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  .facts div { padding: 20px 0; border: 0; border-top: 1px solid var(--stone); }
+  .facts div:nth-child(-n+2) { border: 0; }
+  .split, .plan { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .split > :last-child { grid-column: 1; }
+}
+/* Motion that follows the scroll, forward and back. Browsers without it, and people who reduce motion, get the still page. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body { overflow-x: clip; }
+    /* Leaving the hero: the map sinks and grows while the words lift away */
+    .photo, .hero .wrap { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    .hero .wrap { animation-name: lift; }
+    /* Each section: heading slides in from the left, the rest rises, rows one after another */
+    .band h2, .facts div, .split > :last-child > *, .dive { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    .band h2 { animation-name: slide; }
+    .upload h2 { animation-name: rise; }
+    .facts div { animation-range: entry 0% entry 100%; }
+    .facts div:nth-child(2) { animation-range-end: entry 130%; }
+    .facts div:nth-child(3) { animation-range-end: entry 160%; }
+    .facts div:nth-child(4) { animation-range-end: entry 190%; }
+    .dive { animation-name: open; animation-range: entry 0% cover 40%; }
+    .upload { animation: widen linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+  }
+}
+@keyframes sink { to { translate: 0 18%; scale: 1.12; } }
+@keyframes lift { 70%, to { opacity: 0; } to { translate: 0 -90px; } }
+@keyframes rise { from { opacity: 0; translate: 0 56px; } }
+@keyframes slide { from { opacity: 0; translate: -72px 0; } }
+@keyframes open { from { opacity: 0; scale: .86; translate: 0 40px; } }
+@keyframes widen { from { clip-path: inset(0 9% round 2px); } to { clip-path: inset(0 0 round 2px); } }
 </style>
 </head>
 <body>
-<header><a class="home" href="./"><svg viewBox="0 0 28 20" aria-hidden="true"><path class="trunk" d="M2 10h7"/><path class="theirs" d="M9 10c5 0 4-7 9-7h8"/><path class="mine" d="M9 10c5 0 4 7 9 7h8"/></svg>vodreview.gg</a></header>
-<main>
+<header><div class="wrap">
+  <a class="brand" href="#main" aria-label="vodreview.gg home"><svg class="logo" viewBox="0 0 42 32" aria-hidden="true"><path class="stem" pathLength="1" d="M3 16h8"/><path class="bad" pathLength="1" d="M11 16c6 0 4 9 10 9h7"/><path class="end" pathLength="1" d="m33 22 6 6m0-6-6 6"/><path class="good" pathLength="1" d="M11 16c6 0 4-9 10-9h7"/><circle class="dot" cx="36" cy="7" r="3.5"/></svg></a>
+  <nav><a href="how.html">How it works</a><a href="#site">Pro rounds</a><a href="#mistakes">Mistakes</a><a href="#questions">Questions</a></nav>
+  <a class="button" href="review.html">Review my death</a>
+</div></header>
+<main id="main">
   <section class="hero">
-    <div class="pitch">
-      <h1>Every coach tells you to think about why you died. <span>This shows you.</span></h1>
-      <p>Upload a clip of your death. vodreview.gg finds the decision that led to it, explains why it got you killed, and shows how a pro played the same spot.</p>
-      <div class="actions">
-        <a class="button main" href="review.html">Review my clip</a>
-        <a class="button" href="review.html?death=1">Watch an example</a>
-      </div>
-      <p class="small">Works with ranked clips from any map. Pro comparisons are added one spot at a time.</p>
-    </div>
-    <div id="example">
-      <p class="small">Example: retaking C through link on Haven, 4v5</p>
-      <div class="fork">
-        <p>The pro's path</p>
-        <p class="decision small">The decision</p>
-        <svg viewBox="0 0 1000 130" aria-hidden="true">
-          <path class="trunk" d="M12 65H400"/>
-          <path class="mine" d="M400 65C490 65 490 108 590 108H955"/>
-          <path class="theirs" d="M400 65C490 65 490 22 590 22H988"/>
-          <path class="cross" d="M968 98l20 20m0-20l-20 20"/>
-          <circle cx="400" cy="65" r="9"/>
-        </svg>
-        <p>You die here</p>
-      </div>
-      <div><h3>What you did</h3><p id="did"></p></div>
-      <div><h3>Why it got you killed</h3><p id="reason"></p></div>
-      <div><h3>What you could have done instead</h3><p id="instead"></p></div>
+    <img class="photo" src="https://media.valorant-api.com/maps/2bee0dc9-4ffe-519b-1cbd-7fbe763a6047/splash.png" alt="" fetchpriority="high">
+    <div class="wrap">
+      <h1>See what you could have done instead.</h1>
+      <p>Upload your Valorant death. The AI works from what you knew, finds a better choice, and shows how the death affected your round.</p>
+      <a class="button" href="review.html">Review my death</a>
     </div>
   </section>
 
-  <section>
-    <h2>How it works</h2>
-    <ol class="columns steps">
-      <li><h3>Add your clip</h3><p>Choose a recording that ends with your death. There is no account to create and no form to fill in.</p></li>
-      <li><h3>Match it to a real round</h3><p>Your position, the players alive and the spike are compared with real pro rounds. Each one is watched and tagged by hand.</p></li>
-      <li><h3>Compare with a pro</h3><p>Your clip pauses at the decision. Then you watch a pro who was in the same spot, with similar numbers alive, make a different choice.</p></li>
-    </ol>
-  </section>
+  <dl class="wrap facts">
+    <div><dt>Works on</dt><dd>Every ranked map</dd></div>
+    <div><dt>Judges you on</dt><dd>What you knew</dd></div>
+    <div><dt>Checks for</dt><dd id="mistake-count">&nbsp;</dd></div>
+    <div><dt>Reads</dt><dd>Last 15 seconds</dd></div>
+  </dl>
 
-  <section id="mistakes" hidden>
-    <h2>Mistakes it looks for</h2>
-    <ul class="columns" id="mistake-list"></ul>
-  </section>
+  <section class="band"><div class="wrap split">
+    <h2>It only knows what you knew.</h2>
+    <div>
+      <p>An enemy you couldn't see is never held against you. The AI uses your minimap, the killfeed, the timer, the spike and your util, then asks what a good player would think with the same information.</p>
+      <p>You get what you knew, what you could have done instead, what the death changed for your team, and how a pro handled the same spot.</p>
+    </div>
+  </div></section>
 
-  <section class="last">
-    <h2>See why your last death happened</h2>
-    <a class="button main" href="review.html">Review my clip</a>
-  </section>
-  <footer class="small">Not endorsed by Riot Games.</footer>
+  <section class="band paper" id="site"><div class="wrap">
+    <div class="plan">
+      <div>
+        <h2>Drop into any spot.</h2>
+        <div class="maps" id="maps" role="group" aria-label="Map"></div>
+      </div>
+      <div>
+        <div class="dive" id="dive"><svg id="map" viewBox="0 0 1000 1000" role="group"></svg></div>
+        <div class="under">
+          <p class="small" id="caption" role="status"></p>
+          <a class="button" id="invite" href="review.html" hidden>Review my death</a>
+          <button id="more" hidden>Next clip</button>
+          <button id="leave" hidden>Back to the map</button>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="band" id="mistakes"><div class="wrap split">
+    <h2>Every death starts with a decision.</h2>
+    <div id="mistake-list"></div>
+  </div></section>
+
+  <section class="band upload"><div class="wrap split">
+    <h2>Bring the round you keep replaying.</h2>
+    <div>
+      <p>Upload a ranked clip that ends with your death. Still images from the last 15 seconds go to Claude, Anthropic's AI. The video stays on your device, and nothing is saved.</p>
+      <a class="button" href="review.html">Choose your clip</a>
+    </div>
+  </div></section>
+
+  <section class="band" id="questions"><div class="wrap split">
+    <h2>Questions</h2>
+    <div>
+      <details name="q"><summary>How are pro rounds matched to my death?</summary><p>By where you were standing first, then by how many players were alive on each side. The pro starts from the same spot as you. The AI's advice doesn't depend on a match.</p></details>
+      <details name="q"><summary>Does the AI decide what I should have done?</summary><p>It suggests one choice and explains why, using only what you could have known. It never says you would have won. The pro rounds are picked by people.</p></details>
+      <details name="q"><summary>What if the AI can't tell?</summary><p>It says so and leaves that part blank. It can also be wrong, so check it against your clip.</p></details>
+    </div>
+  </div></section>
 </main>
+<footer><div class="wrap">
+  <span class="brand"><svg class="logo" viewBox="0 0 42 32" aria-hidden="true"><path class="stem" pathLength="1" d="M3 16h8"/><path class="bad" pathLength="1" d="M11 16c6 0 4 9 10 9h7"/><path class="end" pathLength="1" d="m33 22 6 6m0-6-6 6"/><path class="good" pathLength="1" d="M11 16c6 0 4-9 10-9h7"/><circle class="dot" cx="36" cy="7" r="3.5"/></svg></span>
+  <a href="how.html">How it works</a>
+  <span>Not endorsed by Riot Games.</span>
+  <a href="https://vibefather.ai/t/single-property-listing-page">Template by VibeFather</a>
+</div></footer>
+<script src="site.js"></script>
 <script>
 if (location.search) location.replace("review.html" + location.search);  // links from before this page existed
-// The example and the mistakes come from the same approved text as the review page. Run scripts/build_demo.py to update them.
+// rounds.json and mistakes.json hold only approved text. Run scripts/build_demo.py to update them.
 const $ = id => document.getElementById(id);
 const get = file => fetch(file).then(reply => reply.json());
-get("demo.json").then(([{ answer }]) => {
-  $("did").textContent = `You ${answer.did}.`;
-  $("reason").textContent = answer.reason;
-  const pro = answer.pros[0];
-  $("instead").textContent = pro.why.replaceAll(pro.name, "The pro") || `The pro retook ${pro.decision}.`;  // no pro names on this page
-  $("example").classList.add("ready");
-}).catch(() => {});  // without these files the page still works, with less on it
-get("mistakes.json").then(mistakes => {
-  $("mistake-list").replaceChildren(...mistakes.map(({ name, reason }) => {
-    const item = document.createElement("li"), title = document.createElement("h3"), text = document.createElement("p");
-    title.textContent = name; text.textContent = reason;
-    item.append(title, text);
-    return item;
+function make(tag, text, className = "") { const node = document.createElement(tag); node.textContent = text; node.className = className; return node; }
+Promise.all([get("rounds.json"), maps]).then(([rounds, maps]) => {
+  const dive = $("dive"), svg = $("map"), hint = () => `Click anywhere on the map.${spots.some(spot => spot.rounds.length) ? " Green spots open a pro's clip." : ""}`;
+  let map, spots = [], runs = 0, from;
+  const draw = (tag, values, text = "") => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const name in values) node.setAttribute(name, values[name]);
+    node.textContent = text;
+    return node;
+  };
+  const press = (nodes, on) => nodes.forEach(node => node.setAttribute("aria-pressed", node === on));
+
+  function open(next) {
+    map = next;
+    press([...$("maps").children], $("maps").children[maps.indexOf(map)]);
+    // The game stores each place in world units. These multipliers turn them into places on its map picture.
+    spots = map.callouts.map(({ superRegionName, regionName, location }) => {
+      const name = `${superRegionName.replace(" Side", "")} ${regionName}`;
+      return { name, x: (location.y * map.xMultiplier + map.xScalarToAdd) * 1000, y: (location.x * map.yMultiplier + map.yScalarToAdd) * 1000,
+        rounds: rounds.filter(round => round.map === map.displayName && round.place === name) };
+    }).filter(spot => map.displayName !== "Summit" || spot.name !== "Attacker Spawn");  // the game's own point for that one is far off the map
+    svg.setAttribute("aria-label", `${map.displayName} map`);
+    svg.replaceChildren(draw("image", { href: map.displayIcon, width: 1000, height: 1000 }), ...spots.map(spot => {
+      const box = spot.node = draw("g", { class: spot.rounds.length ? "spot clip" : "spot", role: "button", tabindex: 0,
+        "aria-label": spot.rounds.length ? `${spot.name}, pro clip` : spot.name });
+      box.append(draw("circle", { cx: spot.x, cy: spot.y, r: 9 }), draw("text", { x: spot.x, y: spot.y - 22 }, spot.name));
+      box.onkeydown = event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); drop(spot); } };
+      return box;
+    }), draw("circle", { class: "pin", id: "pin", r: 11 }));
+    // A name that would cover another one goes under its dot
+    const placed = [];
+    for (const { node, y } of spots) {
+      const label = node.querySelector("text"), box = () => label.getBBox();
+      const covers = a => placed.some(b => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height);
+      if (covers(box())) label.setAttribute("y", y + 34);
+      placed.push(box());
+    }
+    leave();
+  }
+  function drop(spot, point = spot, turn = 0) {
+    press(spots.map(other => other.node), spot.node);
+    enter(spot, point, spot.rounds[turn]);
+    $("invite").hidden = spot.rounds.length > 0;
+    $("more").hidden = spot.rounds.length < 2;
+    $("more").onclick = () => drop(spot, point, (turn + 1) % spot.rounds.length);
+  }
+  function nearest(event) {
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const far = spot => Math.hypot(spot.x - point.x, spot.y - point.y);
+    const spot = spots.reduce((a, b) => far(b) < far(a) ? b : a);
+    return far(spot) < 130 ? { spot, point } : null;  // farther than that is off the map
+  }
+  svg.onclick = event => { const hit = nearest(event); if (hit) drop(hit.spot, hit.point); };
+  svg.onpointermove = event => { const hit = nearest(event); for (const spot of spots) spot.node.classList.toggle("near", spot === hit?.spot); };
+  svg.onpointerleave = () => spots.forEach(spot => spot.node.classList.remove("near"));
+
+  function leave() {
+    runs++;
+    dive.classList.remove("in", "live", "stay");
+    dive.querySelector("iframe")?.remove();
+    $("caption").textContent = hint();
+    if (document.activeElement === $("leave")) from?.focus({ preventScroll: true });
+    $("leave").hidden = $("more").hidden = $("invite").hidden = true;
+  }
+  async function enter(spot, point, round) {
+    leave();
+    const run = runs, wait = ms => new Promise(done => setTimeout(done, ms));
+    from = spot.node;
+    $("pin").setAttribute("cx", point.x); $("pin").setAttribute("cy", point.y);
+    svg.style.transformOrigin = `${point.x / 10}% ${point.y / 10}%`;
+    dive.scrollIntoView({ block: "nearest" });
+    dive.classList.add("in");
+    $("caption").textContent = `${map.displayName}, ${spot.name}${round ? `. ${round.players} on ${round.agent}` : ". Died here?"}`;
+    $("leave").hidden = false;
+    $("leave").focus({ preventScroll: true });
+    if (!round) return dive.classList.add("stay");
+    // The clip loads during the fall
+    const frame = document.createElement("iframe");
+    frame.src = `https://www.youtube.com/embed/${round.youtube}?start=${round.start}&end=${round.end}&autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${location.origin}`;
+    frame.title = `Pro round from ${spot.name}`; frame.allow = "autoplay; fullscreen"; frame.allowFullscreen = true;
+    const playing = new Promise(done => {
+      const hear = event => {
+        if (run !== runs) return removeEventListener("message", hear);
+        if (event.source !== frame.contentWindow || event.origin !== "https://www.youtube.com") return;
+        let state; try { state = JSON.parse(event.data).info?.playerState; } catch { return; }
+        if (state === 1) done();
+        if (state === 0) leave();  // the clip is over: back up to the map
+      };
+      addEventListener("message", hear);
+    });
+    frame.onload = () => frame.contentWindow.postMessage('{"event":"listening"}', "https://www.youtube.com");
+    dive.append(frame);
+    await wait(1400);
+    await Promise.race([playing, wait(3000)]);  // if the browser blocks autoplay, show the player so it can be pressed
+    if (run === runs) dive.classList.add("live");
+  }
+  $("leave").onclick = leave;
+  dive.parentElement.onkeydown = event => { if (event.key === "Escape") leave(); };
+
+  const ready = name => rounds.some(round => round.map === name);
+  maps = maps.toSorted((a, b) => ready(b.displayName) - ready(a.displayName) || a.displayName.localeCompare(b.displayName));  // maps with clips first
+  $("maps").append(...maps.map(next => {
+    const button = make("button", next.displayName);
+    button.onclick = () => {
+      open(next);
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) svg.animate([{ opacity: 0, transform: "scale(1.15)" }, {}], { duration: 450, easing: "ease-out" });
+    };
+    return button;
   }));
-  $("mistakes").hidden = false;
-}).catch(() => {});
+  open(maps[0]);
+}).catch(() => { $("caption").textContent = "The maps couldn't load. Refresh the page to try again."; });
+get("mistakes.json").then(mistakes => {
+  $("mistake-count").textContent = `${mistakes.length} mistakes`;
+  $("mistake-list").replaceChildren(...mistakes.map((mistake, i) => {
+    const row = make("details", ""); row.name = "mistake"; row.open = !i;
+    row.append(make("summary", mistake.name), make("p", mistake.reason, "soft"));
+    return row;
+  }));
+});
 </script>
 </body>
 </html>

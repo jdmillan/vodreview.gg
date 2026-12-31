@@ -1,0 +1,46 @@
+[
+ {
+  "map": "Haven",
+  "place": "C Link",
+  "agent": "Clove",
+  "source": "ranked",
+  "players": "3v4",
+  "why": "The pro used a timing to leave link and killed a Neon who wasn't expecting it. After killing a player who flanked from B, they waited for their team and retook the site together.",
+  "youtube": "wBQjp4Jhd24",
+  "start": 1759,
+  "end": 1801
+ },
+ {
+  "map": "Haven",
+  "place": "C Garage",
+  "agent": "Waylay",
+  "source": "ranked",
+  "players": "5v5",
+  "why": "All 5 players were alive, so it didn't make sense for everyone to come out link. The pro and Phoenix went garage to create pressure and space for the link players. When Phoenix died there, the pro was close enough to trade. This depends on the situation.",
+  "youtube": "bdgDXGyRbqU",
+  "start": 689,
+  "end": 716
+ },
+ {
+  "map": "Haven",
+  "place": "C Link",
+  "agent": "Cypher",
+  "source": "ranked",
+  "players": "2v2",
+  "why": "It was a 2v2, so the pro didn't run out of link alone. They held the link exit while their teammate came around from C long. They only went onto the site after the teammate got the first kill.",
+  "youtube": "G-WQFGCqSjE",
+  "start": 487,
+  "end": 531
+ },
+ {
+  "map": "Haven",
+  "place": "C Link",
+  "agent": "Sova",
+  "source": "ranked",
+  "players": "4v3",
+  "why": "The pro didn't go out of link alone. They followed a teammate out, close enough to trade. When the teammate died, the pro killed the enemy who did it, then covered the site while another teammate defused.",
+  "youtube": "4XYwJ-Sg0CM",
+  "start": 1130,
+  "end": 1156
+ }
+]

@@ -6,21 +6,25 @@
 <meta name="robots" content="noindex">
 <title>Demo | vodreview.gg</title>
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400..600&family=Manrope:wght@400..700&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
 /* A demo that plays itself for screen recording. The clips stay embedded from YouTube, nothing is downloaded. */
 body { overflow: hidden; }
 body.playing { cursor: none; }
-.scene { position: fixed; inset: 0; display: grid; place-content: center; gap: 24px; padding: 24px; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; background: var(--ink); }
+.scene { position: fixed; inset: 0; display: grid; place-content: center; gap: 24px; padding: 24px; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; background: var(--chalk); }
 .scene.on { opacity: 1; visibility: visible; }
 iframe { width: 100%; height: 100%; border: 0; }
 #site { padding: 0; place-content: stretch; }
-#start { background: rgb(11 14 17 / .75); }
+#start { background: rgb(244 241 234 / .88); }
 #start, #end { text-align: center; justify-items: center; }
-#end .home { font-size: clamp(2rem, 5vw, 5rem); gap: .3em; }
-#end .home svg { width: 1.5em; height: auto; }
-#end h2 { font-size: clamp(1.4rem, 2.6vw, 2.5rem); margin: 0; }
+#start p, #end p { max-width: none; }
+#end { background: var(--ink); color: #fff; }
+#end::after { content: ""; position: absolute; inset: 0; background: rgb(28 36 32 / .7); }
+#end > :not(.photo) { position: relative; z-index: 1; }
+#end .brand { font-size: clamp(3rem, 8vw, 7rem); line-height: 1; }
+#end h2 { font-size: clamp(1.5rem, 3vw, 2.75rem); }
+#end .small { color: var(--stone); }
 </style>
 </head>
 <body>
@@ -30,9 +34,10 @@ iframe { width: 100%; height: 100%; border: 0; }
   <p class="small">About 25 seconds, with sound. Start your screen recording first.</p>
 </section>
 <section class="scene" id="end">
-  <div class="home"><svg viewBox="0 0 28 20" aria-hidden="true"><path class="trunk" d="M2 10h7"/><path class="theirs" d="M9 10c5 0 4-7 9-7h8"/><path class="mine" d="M9 10c5 0 4 7 9 7h8"/></svg>vodreview.gg</div>
+  <img class="photo" src="https://media.valorant-api.com/maps/2bee0dc9-4ffe-519b-1cbd-7fbe763a6047/splash.png" alt="">
+  <div class="brand">vodreview.gg</div>
   <h2>See why your last death happened</h2>
-  <p>Upload a death from any map.</p>
+  <p>Works on every ranked map.</p>
   <p class="small">Not endorsed by Riot Games.</p>
 </section>
 <script>

@@ -13,7 +13,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from check_pro_rounds import video_key
 from match_round import DATA, link, load, matches, reason
-from read_clip import FIELDS, READS, ROOT, load_env, merge, read_once
+from read_clip import ADVICE, ADVICE_PROMPT, ADVICE_SCHEMA, FIELDS, READS, ROOT, advice, load_env, merge, read_once
 
 WEB = DATA.parent / "web"  # only this folder is served, never .env or clips
 MAX_FRAMES, MAX_BYTES = 40, 30_000_000
@@ -26,7 +26,8 @@ def result(data, rounds):
         value = str(data.get(name, "")).strip()
         form[name] = value if options is None or value in options else ""
     rows, problem = matches(form, rounds)
-    answer = {"did": form["what_player_did"], "reason": reason(form["what_player_did"]), "problem": problem, "pros": [], "read": form}
+    answer = {"did": form["what_player_did"], "reason": reason(form["what_player_did"]), "problem": problem, "pros": [], "read": form,
+              "advice": {name: str(data.get(name, "")) for name in ADVICE}}
     for row in rows:
         site, video_id = video_key(row["video_url"])
         answer["pros"].append({
@@ -46,15 +47,16 @@ def make_client():
 
 
 def read_frames(client, frames):
-    """Turn base64 JPEGs from the page into a form. Fields Claude is unsure of stay blank."""
+    """Turn base64 JPEGs from the page into a form plus advice. Fields Claude is unsure of stay blank."""
     if not isinstance(frames, list) or not 0 < len(frames) <= MAX_FRAMES:
         raise ValueError("wrong number of frames")
     images = [base64.b64decode(frame, validate=True) for frame in frames]
     if not all(image.startswith(b"\xff\xd8") for image in images):
         raise ValueError("not JPEG images")
-    form, unsure = merge([read_once(client, images) for _ in range(READS)])
+    reads = [read_once(client, images, ADVICE_SCHEMA, ADVICE_PROMPT) for _ in range(READS)]
+    form, unsure = merge(reads)
     print("Read:", form, "| unsure:", unsure)
-    return form
+    return form | advice(reads, form)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -92,4 +94,5 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8431))
     print(f"Open http://localhost:{port}")
+    ThreadingHTTPServer.request_queue_size = 64  # the default of 5 drops files when a page loads many at once
     ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=WEB)).serve_forever()

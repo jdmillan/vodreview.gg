@@ -1,43 +1,71 @@
-/* Look based on getdesign.md/binance. Yellow means the pro or the main action. Spacing steps: 4, 8, 16, 24, 32, 48, 80. Corners: --radius for controls, --round for panels. */
+/* Shared by every page. Look adapted from the VibeFather template "Single Property Listing Page" (CC BY-NC 4.0, credited in the footers).
+   Moss means the pro or the main action. Clay means the mistake. One corner size: --radius. */
 :root {
-  --ink: #0b0e11; --panel: #1e2329; --line: #2b3139; --text: #eaecef; --soft: #929aa5;
-  --you: #929aa5; --pro: #fcd535; --pro-dark: #f0b90b; --death: #f6465d; --radius: 6px; --round: 12px;
+  --chalk: #f4f1ea; --paper: #fffefa; --ink: #1c2420; --moss: #354a3d; --stone: #d8d1c4; --clay: #a65338; --soft: #59615b;
+  --radius: 2px; --serif: "Cormorant Garamond", Georgia, serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--ink); color: var(--text); font: 16px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-header, main { max-width: 1280px; margin: 0 auto; padding: 24px 16px; }
-header { padding-bottom: 0; }
-.home { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: 1.25rem; font-weight: 700; line-height: 1.2; text-decoration: none; }
-.home svg { width: 28px; height: 20px; margin: 0; }
-h1, h2, h3, .card strong { margin: 0; color: #fff; font-weight: 600; text-wrap: balance; }
-h1, .card strong { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -.3px; }
-h2, h3 { margin-bottom: 4px; font-size: 1.125rem; line-height: 1.35; }
-p { margin: 0; }
-.small { font-size: .9rem; color: var(--soft); }
-.error { color: var(--death); }
-button, input, select { font: inherit; color: inherit; }
-button, .button, select, .pick span { min-height: 44px; padding: 8px 16px; border: 1px solid transparent; border-radius: var(--radius); }
-button, .button { background: var(--panel); color: #fff; font-weight: 600; cursor: pointer; }
-.button { display: inline-flex; align-items: center; text-decoration: none; }
-button:hover, .button:hover { background: var(--line); }
-select { background: var(--ink); border-color: var(--line); }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--chalk); color: var(--ink); font: 16px/1.65 Manrope, system-ui, sans-serif; }
+h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 500; line-height: 1.05; text-wrap: balance; }
+h2 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); }
+h3 { font-size: 1.875rem; }
+p { margin: 0; max-width: 62ch; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; }
+.wrap { width: min(1320px, 100% - 128px); margin-inline: auto; }
+.soft, .small { color: var(--soft); }
+.small { font-size: 14px; }
+.error { color: var(--clay); font-weight: 600; }
+
+/* Buttons: outlined, or filled with moss for the main action */
+button, .button, select { min-height: 48px; padding: 0 20px; border: 1px solid var(--stone); border-radius: var(--radius); background: none; color: inherit; font: 600 15px Manrope, sans-serif; cursor: pointer; transition: background-color .16s, border-color .16s, color .16s; }
+.button { display: inline-flex; align-items: center; padding: 0 24px; text-decoration: none; }
+button:hover { border-color: var(--ink); }
+.button, button.main { background: var(--moss); border-color: var(--moss); color: #fff; }
+.button:hover, button.main:hover { background: #26372d; }
 button:disabled { opacity: .5; cursor: default; }
-button.main, .button.main, .pick span { padding: 8px 24px; background: var(--pro); color: #181a20; font-weight: 600; }
-button.main:hover, .button.main:hover, .pick:hover span { background: var(--pro-dark); }
-button[aria-pressed=true] { border-color: var(--text); }
-#see-pro[aria-pressed=true] { border-color: var(--pro); }
-:focus-visible { outline: 3px solid var(--pro); outline-offset: 2px; }
+select { background: var(--paper); }
 
-a { color: var(--pro); }
-footer { margin-top: 32px; text-align: center; }
+/* Header: clear over a picture, solid once you scroll */
+header { position: fixed; inset: 0 0 auto; z-index: 2; color: #fff; border-bottom: 1px solid transparent; transition: background-color .18s, color .18s, border-color .18s; }
+header .wrap { display: flex; align-items: center; gap: 32px; min-height: 72px; }
+header a { font-size: 14px; font-weight: 600; text-decoration: none; }
+header a:not(.button):hover { text-decoration: underline; }
+.brand { font: 600 1.5rem var(--serif); }
+/* The logo: one round, two choices. The bad one ends in a death, then the better one draws itself. */
+.brand:has(.logo) { display: flex; align-items: center; min-height: 44px; }
+.logo { width: 55px; height: 42px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; }
+.logo path { stroke-dasharray: 1 2; animation: draw .45s ease-out backwards; }
+.logo .bad { opacity: .55; animation-delay: .35s; }
+.logo .end { stroke: #d9795a; animation-delay: .75s; animation-duration: .25s; }
+.logo .good { stroke: #6fb58a; animation-delay: 1.15s; animation-duration: .6s; }
+.logo .dot { fill: #6fb58a; stroke: none; transform-box: fill-box; transform-origin: center; animation: pop .4s 1.65s ease-out backwards; }
+header.down .logo .end { stroke: var(--clay); }
+header.down .logo .good { stroke: #3f7d58; }
+header.down .logo .dot { fill: #3f7d58; }
+@keyframes draw { from { stroke-dashoffset: 1.3; } }
+@keyframes pop { from { scale: 0; } 60% { scale: 1.35; } }
+header .brand { margin-right: auto; }
+header .button { min-height: 44px; background: none; border-color: currentColor; color: inherit; }
+header.down { background: var(--chalk); color: var(--ink); border-color: var(--stone); }
+nav { display: flex; gap: 28px; }
 
-/* The two paths */
-svg { display: block; width: 100%; height: auto; margin: 8px 0; }
-svg path { fill: none; stroke-width: 5; stroke-linecap: round; }
-.trunk { stroke: var(--you); }
-.mine { stroke: var(--you); stroke-dasharray: 2 12; }
-.theirs { stroke: var(--pro); }
-.cross { stroke: var(--death); }
-.home path { stroke-width: 3; }
-.home .mine { stroke-dasharray: none; }
+/* Riot's own pictures of the maps behind the text, Haven first. site.js changes them. If one fails the last one stays. */
+.hero { position: relative; display: flex; align-items: flex-end; min-height: max(100svh, 680px); padding-block: 120px 72px; overflow: hidden; background: var(--ink); color: #fff; }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.2s; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(28 36 32 / .6), rgb(28 36 32 / 0) 22%), linear-gradient(to top, rgb(28 36 32 / .94), rgb(28 36 32 / .55) 45%, rgb(28 36 32 / .1) 80%); }
+.hero .wrap { position: relative; z-index: 1; }
+.hero h1 { max-width: 11em; font-size: clamp(3rem, 7.4vw, 6.25rem); line-height: .98; }
+
+footer { padding-block: 56px; background: var(--ink); color: var(--chalk); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 40px; align-items: baseline; }
+footer .brand { margin-right: auto; }
+
+@media (max-width: 860px) {
+  .wrap { width: calc(100% - 40px); }
+  nav { display: none; }
+  .hero { padding-bottom: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .logo * { animation: none; } }

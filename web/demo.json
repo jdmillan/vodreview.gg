@@ -35,6 +35,11 @@
     "enemies_alive": "5",
     "time_left": "over 30 seconds",
     "what_player_did": "pushed without a teammate close enough to trade"
+   },
+   "advice": {
+    "you_knew": "",
+    "better_choice": "",
+    "round_effect": ""
    }
   }
  },
@@ -59,6 +64,11 @@
     "enemies_alive": "2",
     "time_left": "15 to 30 seconds",
     "what_player_did": "moved into the open against several enemies"
+   },
+   "advice": {
+    "you_knew": "",
+    "better_choice": "",
+    "round_effect": ""
    }
   }
  }

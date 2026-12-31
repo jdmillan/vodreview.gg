@@ -20,7 +20,7 @@ vodreview.gg is a Valorant tool in progress that reviews the decision behind a d
 
 The goal is to read the whole situation, including enemy tendencies and habits from earlier rounds, and compare it with real pro decisions as accurately as possible. Reading tendencies isn't built yet.
 
-![Landing page with an example: what you did, why it got you killed, and what a pro did instead](docs/assets/landing.png)
+![Landing page: See what you could have done instead, over the Haven map. Map art belongs to Riot Games](docs/assets/landing.png)
 
 ## How it works
 

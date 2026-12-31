@@ -27,7 +27,7 @@ READS = 2
 
 # None means free text. "unsure" is added to every list.
 FIELDS = {
-    "map": ["Haven", "other"],
+    "map": ["Abyss", "Ascent", "Bind", "Breeze", "Corrode", "Fracture", "Haven", "Icebox", "Lotus", "Pearl", "Split", "Summit", "Sunset"],
     "agent": None,
     "spike": ["A", "B", "C", "not planted"],
     "side": ["attacking", "defending"],
@@ -58,7 +58,8 @@ The clip ends when the player recording it dies. Fill in the form.
 time_left is the round timer, or time until the spike explodes if it is planted.
 - location: where the player was when they made that last choice, not where they died. The game \
 shows a place name above the minimap, even when a webcam covers the map. At the exit from link it \
-switches between "C Link" and "C Site"; answer "link" there.
+switches between "C Link" and "C Site"; answer "link" there. The named places are Haven's C side; \
+answer "other" for anywhere else.
 - what_player_did: the player's last real choice before dying. Pick what the frames show. \
 Do not judge whether it was a mistake.
 
@@ -66,6 +67,31 @@ Some frames have enlarged copies of the top bar and the place name underneath. T
 the agents still alive: the player's team on the left, enemies on the right.
 
 Answer "unsure" for anything the frames do not clearly show. "unsure" is always better than a guess."""
+
+
+# The review page also asks for advice. It must follow the core rule in docs/rules.md.
+ADVICE = ("you_knew", "better_choice", "round_effect")
+ADVICE_SCHEMA = SCHEMA | {
+    "required": [*FIELDS, *ADVICE],
+    "properties": SCHEMA["properties"] | {name: {"type": "string"} for name in ADVICE},
+}
+ADVICE_PROMPT = PROMPT + """
+
+Then help the player decide better next time. Judge the choice in what_player_did using only what \
+the player could see or work out at the moment they made it: the minimap, killfeed, top bar, spike, \
+timer, their util, and ordinary game sense about those facts. The later frames show how it ended. \
+Never use anything from them that the player could not have known, such as where a hidden enemy was.
+
+- you_knew: the facts on screen that mattered for this choice. Say what was shown, never that the \
+player ignored it.
+- better_choice: one thing this player could have done instead with that information, their agent and \
+their util, and why. If nothing was clearly better, say the choice was fine.
+- round_effect: what the death changed for their team, from the players alive, spike and time shown. \
+Do not say how the round ended.
+
+Write each as one or two short, plain sentences to "you". Do not mention frames or images, name a \
+pro, give percentages, or say a choice would have won the fight or the round. Answer "unsure" \
+for any the frames do not support."""
 
 
 def get_frames(clip, seconds=SECONDS, fps=FPS, input_format=()):
@@ -112,6 +138,16 @@ def merge(reads):
             form[name] = ""
             unsure.append(name)
     return form, unsure
+
+
+def advice(reads, form):
+    """Return the first read's advice, or blanks if the reads disagree on the choice it is about."""
+    kept = {name: "" if reads[0][name].strip().lower().rstrip(".") == "unsure" else reads[0][name].strip() for name in ADVICE}
+    if not form["what_player_did"]:
+        return dict.fromkeys(ADVICE, "")
+    if not (form["allies_alive"] and form["enemies_alive"]):
+        kept["round_effect"] = ""  # it would rest on player counts the reads disagree on
+    return kept
 
 
 def ask(name, reads):

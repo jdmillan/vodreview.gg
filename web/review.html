@@ -7,84 +7,172 @@
 <link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400..600&family=Manrope:wght@400..700&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Setup */
-#setup { max-width: 800px; margin: 0 auto; display: grid; gap: 32px; }
-#setup > div, #setup > section { display: grid; gap: 16px; justify-items: start; }
-#upload > *, .deaths { width: 100%; }
-.pick { position: relative; display: grid; place-content: center; min-height: 160px; padding: 16px; text-align: center; border: 2px dashed var(--line); border-radius: var(--round); }
-.pick:hover { border-color: var(--soft); }
-.pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.pick:focus-within { outline: 3px solid var(--pro); outline-offset: 2px; }
+/* Upload: the tool on the left, three steps on the right, the maps behind both */
+#setup { align-items: stretch; padding-block: 92px 28px; }
+#setup::after { background: rgb(28 36 32 / .66); }
+#setup .wrap { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 24px 56px; }
+.panel { display: flex; flex-direction: column; gap: 20px; padding: 24px; background: var(--paper); color: var(--ink); border-radius: var(--radius); }
+.panel:has(#upload[hidden]) { align-self: center; }  /* ?demo has only the example */
+.panel h2 { font-size: 1.75rem; }
+.panel section h2 { margin-bottom: 12px; font-size: 1.375rem; }
+#upload { display: flex; flex: 1; flex-direction: column; gap: 16px; }
+.pick { position: relative; display: grid; flex: 1; place-content: center; justify-items: center; gap: 4px; min-height: 230px; padding: 16px; overflow: hidden; text-align: center; border: 1px dashed var(--soft); border-radius: var(--radius); transition: background-color .16s, border-color .16s; }
+.pick:hover, .pick.over { background: var(--chalk); border-color: var(--moss); }
+.pick input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pick .words { display: grid; gap: 4px; }
+.pick strong { font: 500 1.5rem/1.2 var(--serif); }
+.pick:focus-within { outline: 2px solid var(--clay); outline-offset: 3px; }
 .pick.busy { pointer-events: none; }
-.pick.busy span, .pick.busy:hover span { background: none; border-color: transparent; color: var(--text); }
-.deaths { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
-.deaths button { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; text-align: left; }
-.deaths button::before { content: ""; width: 10px; height: 12px; background: var(--soft); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.deaths .small { grid-column: 2; font-weight: 400; }
-.deaths button.picked { outline: 3px solid var(--pro); }
-#plan ol { margin: 0; padding-left: 1.3em; }
+.pick svg { width: 44px; height: 44px; margin-bottom: 8px; fill: none; stroke: var(--moss); stroke-width: 2; }
+/* Your clip, once you pick it */
+.pick.full { padding: 0; border-style: solid; background: var(--ink); }
+.pick video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pick.full svg { display: none; }
+.pick.full .words { position: absolute; inset: auto 0 0; padding: 10px 14px; background: rgb(28 36 32 / .85); color: #fff; text-align: left; }
+.pick.full strong { display: block; overflow: hidden; font: 600 15px Manrope, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.pick.full .small { color: var(--stone); }
+#go { width: 100%; min-height: 60px; font-size: 17px; }
+
+.guide { display: grid; align-content: center; gap: 40px; min-width: 0; padding-block: 24px; }
+.guide > div { text-align: center; }
+.guide h1 { max-width: none; font-size: clamp(2.5rem, 4.4vw, 4rem); }
+#lead { margin: 16px auto 0; font-size: 18px; color: #e9e6dd; }
+#tour { margin-top: 24px; background: var(--chalk); border-color: var(--chalk); color: var(--ink); }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps > li { padding: 12px 12px 24px; background: var(--paper); color: var(--ink); border-radius: var(--radius); counter-increment: step; }
+.steps h2 { margin: 20px 8px 8px; font-size: 1.625rem; }
+.steps h2::before { content: counter(step); display: inline-grid; place-content: center; width: 32px; height: 32px; margin-right: 10px; vertical-align: 3px; border: 1px solid var(--stone); border-radius: 50%; font: 600 14px Manrope, sans-serif; }
+.steps p { margin-inline: 8px; font-size: 15px; line-height: 1.5; color: var(--soft); }
+.scene { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--ink) center / cover; border-radius: var(--radius); }
+.scene.shot { background-image: linear-gradient(rgb(28 36 32 / .15), rgb(28 36 32 / .6)), url(https://media.valorant-api.com/maps/2bee0dc9-4ffe-519b-1cbd-7fbe763a6047/listviewicontall.png); }
+/* Step 1: the last 15 seconds of the clip light up */
+.reel { position: absolute; inset: auto 12px 16px; height: 8px; background: rgb(255 255 255 / .35); }
+.reel::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 32%; background: #9cc3a8; transform-origin: right; animation: fill 4s ease-out infinite; }
+.scene b { position: absolute; right: 12px; bottom: 32px; color: #fff; font-size: 13px; }
+@keyframes fill { from { scale: 0 1; } 35%, to { scale: 1; } }
+/* Step 2: the real minimap and what it reads */
+.scene img { position: absolute; inset: -8% auto auto -4%; width: 82%; }
+.scene ul { position: absolute; inset: 12px 12px auto auto; display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.scene ul li { padding: 3px 9px; background: var(--paper); color: var(--ink); border-radius: var(--radius); font-size: 12px; font-weight: 600; line-height: 1.5; }
+/* Step 3: the same note the result puts on the video */
+.note { position: absolute; inset: auto 12px 12px; padding: 10px 12px; background: var(--paper); border-left: 4px solid var(--clay); border-radius: var(--radius); }
+.note strong { display: block; font: 600 1.125rem/1.2 var(--serif); }
+.note strong + strong { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--stone); }
+
+.deaths { border-top: 1px solid var(--stone); }
+.deaths button { display: grid; align-content: center; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--stone); text-align: left; }
+.deaths button::after { content: ""; grid-area: 1 / 2 / span 2; width: 10px; height: 12px; margin-right: 4px; background: var(--moss); clip-path: polygon(0 0, 100% 50%, 0 100%); transition: translate .16s; }
+.deaths button:hover { color: var(--moss); }
+.deaths button:hover::after { translate: 4px; }
+.deaths .small { grid-column: 1; font-weight: 400; }
+.deaths button.picked { background: var(--stone); }
+.deaths + .small { margin-top: 12px; }
 
 /* Result: the answer sits beside the video when there is room */
-#review { display: grid; gap: 24px 32px; outline: none; }
+body:has(#review:not([hidden])) header { background: var(--chalk); color: var(--ink); border-color: var(--stone); }
+#review { display: grid; gap: 32px 56px; padding-block: 112px 80px; outline: none; }
 #review > * { min-width: 0; }
 @media (min-width: 960px) { #review { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); } }
-.stage { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: var(--round); overflow: hidden; border: 3px solid var(--you); }
-.stage.pro { border-color: var(--pro); }
+.stage { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); overflow: hidden; }
+.stage::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--soft); }
+.stage.pro::after { background: #9cc3a8; }
 .layer { position: absolute; inset: 0; visibility: hidden; }
 .layer.on { visibility: visible; }
 .layer video, .layer iframe { width: 100%; height: 100%; border: 0; display: block; }
-.card { position: absolute; inset: 0; background: rgb(11 14 17 / .9); display: grid; place-content: center; text-align: center; padding: 16px; gap: 8px; }
+.card { position: absolute; inset: 0; background: rgb(28 36 32 / .92); color: #fff; display: grid; place-content: center; text-align: center; padding: 16px; gap: 8px; }
+.card strong, .wipe strong { font: 500 clamp(1.75rem, 4vw, 3rem)/1.1 var(--serif); }
 /* Slides across from your clip to the pro's, and hides the pro's video while it starts */
-.wipe { position: absolute; inset: 0; display: grid; place-content: center; gap: 8px; padding: 16px; text-align: center; background: var(--ink); border: solid var(--pro); border-width: 0 6px; }
-.wipe strong { color: #fff; font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1.15; letter-spacing: -.3px; }
+.wipe { position: absolute; inset: 0; display: grid; place-content: center; gap: 8px; padding: 16px; text-align: center; background: var(--moss); color: #fff; }
+/* What went wrong, said on the video itself */
+.blurb { position: absolute; inset: auto auto 16px 16px; display: grid; gap: 2px; max-width: min(380px, 100% - 32px); padding: 12px 16px; background: var(--paper); color: var(--ink); border-left: 4px solid var(--clay); border-radius: var(--radius); font-size: 14px; line-height: 20px; text-align: left; pointer-events: none; }
+.blurb strong { font: 600 1.25rem/1.15 var(--serif); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions button[aria-pressed=true] { border-color: var(--ink); }
 #back { margin-left: auto; }
 .loading .controls { visibility: hidden; }  /* keeps its space, so nothing jumps when the video is ready */
-.slider { display: grid; gap: 4px; margin-top: 16px; }
-input[type=range] { width: 100%; margin: 0; accent-color: var(--you); }
+.slider { display: grid; gap: 4px; margin-top: 20px; }
+input[type=range] { width: 100%; margin: 0; accent-color: var(--moss); }
 
 /* The two paths */
-#dot { fill: var(--text); stroke: var(--ink); stroke-width: 4; }
-#fork { fill: var(--ink); stroke: var(--text); stroke-width: 4; }
+.paths { display: block; width: 100%; height: auto; margin: 12px 0; }
+.paths path { fill: none; stroke: var(--soft); stroke-width: 4; stroke-linecap: round; }
+.paths .mine { stroke-dasharray: 1 12; }
+.paths .theirs { stroke: var(--moss); }
+.paths .cross { stroke: var(--clay); }
+#dot { fill: var(--ink); stroke: var(--chalk); stroke-width: 4; }
+#fork { fill: var(--chalk); stroke: var(--ink); stroke-width: 4; }
 
-#answer { display: grid; gap: 24px; align-self: start; padding: 24px; background: var(--panel); border-radius: var(--round); overflow-wrap: anywhere; }
+#answer { display: grid; align-self: start; overflow-wrap: anywhere; }
+#answer > div { padding-block: 24px; border-top: 1px solid var(--stone); }
+#answer > div:first-child { padding-top: 0; border: 0; }
+#answer h2 { margin-bottom: 8px; font-size: 1.75rem; }
 #answer p + p { margin-top: 8px; }
 #paths { width: 100%; margin: 4px 0 8px; }
+@media (max-width: 1180px) and (min-width: 861px) {
+  #setup .wrap { grid-template-columns: 340px minmax(0, 1fr); gap: 24px 32px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .steps > li { display: grid; grid-template-columns: 200px 1fr; padding: 12px; }
+  .steps .scene { grid-row: 1 / 3; }
+}
+@media (prefers-reduced-motion: reduce) { .reel::after { animation: none; } }
+@media (max-width: 860px) {
+  #setup .wrap { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 16px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .scene { aspect-ratio: 16 / 9; }
+  #review { padding-top: 92px; }
+}
 </style>
 </head>
 <body>
-<header><a class="home" href="./"><svg viewBox="0 0 28 20" aria-hidden="true"><path class="trunk" d="M2 10h7"/><path class="theirs" d="M9 10c5 0 4-7 9-7h8"/><path class="mine" d="M9 10c5 0 4 7 9 7h8"/></svg>vodreview.gg</a></header>
+<header><div class="wrap">
+  <a class="brand" href="./" aria-label="vodreview.gg home"><svg class="logo" viewBox="0 0 42 32" aria-hidden="true"><path class="stem" pathLength="1" d="M3 16h8"/><path class="bad" pathLength="1" d="M11 16c6 0 4 9 10 9h7"/><path class="end" pathLength="1" d="m33 22 6 6m0-6-6 6"/><path class="good" pathLength="1" d="M11 16c6 0 4-9 10-9h7"/><circle class="dot" cx="36" cy="7" r="3.5"/></svg></a>
+  <nav><a href="how.html">How it works</a><a href="./#site">Pro rounds</a><a href="./#mistakes">Mistakes</a><a href="./#questions">Questions</a></nav>
+</div></header>
 <main>
-  <section id="setup">
-    <div>
-      <h1>See what you could have done instead</h1>
-      <p id="lead">Upload a ranked clip from any map that ends with your death. You will see the decision that led to it, why it got you killed, and how a pro played the same spot when we have a round for it.</p>
-      <button class="main" id="tour" hidden>Show me how it works</button>
+  <section class="hero" id="setup">
+    <img class="photo" src="https://media.valorant-api.com/maps/2bee0dc9-4ffe-519b-1cbd-7fbe763a6047/splash.png" alt="" fetchpriority="high">
+    <div class="wrap">
+      <div class="panel">
+        <div id="upload">
+          <h2>Upload your death</h2>
+          <label class="pick" id="pick">
+            <input type="file" id="file" accept="video/*">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 30V8m-9 9 9-9 9 9M6 30v8h32v-8"/></svg>
+            <span class="words"><strong id="pick-name">Drop your clip here</strong><span class="small" id="pick-note">or choose a video</span></span>
+          </label>
+          <p class="error" id="error" role="alert" hidden></p>
+          <button class="main" id="go" disabled><span id="go-text" role="status">Review my death</span></button>
+          <p class="small">Still images from the last 15 seconds are sent to Claude, Anthropic's AI, to read the round. The video itself stays on your device, and this site saves nothing.</p>
+        </div>
+        <section id="samples" hidden>
+          <h2 id="samples-title">Or watch an example</h2>
+          <div class="deaths" id="deaths"></div>
+          <p class="small">From a public stream. Reviewed by hand, not by the AI.</p>
+        </section>
+      </div>
+      <div class="guide">
+        <div>
+          <h1>See what you could have done instead</h1>
+          <p id="lead">From your clip to a better choice in three steps.</p>
+          <button class="main" id="tour" hidden>Show me how it works</button>
+        </div>
+        <ol class="steps">
+          <li><div class="scene shot" aria-hidden="true"><b>Last 15 seconds</b><div class="reel"></div></div>
+            <h2>Add your clip</h2><p>Any ranked map. End it on your death.</p></li>
+          <li><div class="scene" aria-hidden="true"><img src="https://media.valorant-api.com/maps/2bee0dc9-4ffe-519b-1cbd-7fbe763a6047/displayicon.png" alt=""><ul><li>Minimap</li><li>Killfeed</li><li>Spike</li><li>Timer</li><li>Your util</li></ul></div>
+            <h2>It reads what you knew</h2><p>An enemy you couldn't see is never held against you.</p></li>
+          <li><div class="scene shot" aria-hidden="true"><div class="note"><strong>What you could have done</strong><strong>How it affected your round</strong></div></div>
+            <h2>See the better choice</h2><p>Then watch how a pro handled the same spot.</p></li>
+        </ol>
+      </div>
     </div>
-    <div id="upload">
-      <label class="pick" id="pick"><input type="file" id="file" accept="video/*"><span id="pick-text" role="status">Choose your clip</span></label>
-      <p class="small">Still images from the last 15 seconds are sent to Claude, Anthropic's AI, to read the round. The video itself stays on your device, and this site saves nothing.</p>
-    </div>
-    <p class="error" id="error" role="alert" hidden></p>
-    <section id="samples" hidden>
-      <h2 id="samples-title">Or watch an example</h2>
-      <div class="deaths" id="deaths"></div>
-      <p class="small">These examples come from public streams. Their details were entered by hand, not read by the AI.</p>
-    </section>
-    <section id="plan" hidden>
-      <h2>How the finished site will work</h2>
-      <ol>
-        <li>Upload a clip that ends with your death, from any map.</li>
-        <li>Your position, the players alive and the spike are matched with real pro rounds.</li>
-        <li>Your clip pauses at the decision, then you watch a pro make a different choice from the same spot.</li>
-      </ol>
-    </section>
   </section>
 
-  <section id="review" tabindex="-1" aria-label="Your result" hidden>
+  <section class="wrap" id="review" tabindex="-1" aria-label="Your result" hidden>
     <div>
       <div class="stage" id="stage">
         <div class="layer" id="mine"></div>
@@ -93,7 +181,7 @@ input[type=range] { width: 100%; margin: 0; accent-color: var(--you); }
         <div class="wipe" id="wipe" role="status" hidden></div>
       </div>
       <div class="controls">
-        <svg viewBox="0 0 1000 130" aria-hidden="true">
+        <svg class="paths" viewBox="0 0 1000 130" aria-hidden="true">
           <path class="trunk" id="p-trunk"/><path class="mine" id="p-mine"/><path class="theirs" id="p-pro"/>
           <path class="cross" d="M968 98l20 20m0-20l-20 20"/>
           <circle id="fork" r="9"/><circle id="dot" r="9"/>
@@ -109,16 +197,25 @@ input[type=range] { width: 100%; margin: 0; accent-color: var(--you); }
     </div>
     <div id="answer">
       <div><h2>What you did</h2><p id="did"></p><p class="small" id="read"></p></div>
+      <div id="knew"><h2>What you knew</h2><p id="knew-text"></p></div>
       <div id="why"><h2>Why it got you killed</h2><p id="reason"></p></div>
-      <div>
-        <h2>What you could have done instead</h2>
+      <div id="better"><h2>What you could have done instead</h2><p id="better-text"></p><p class="small">The AI's suggestion. It can be wrong, so check it against your clip.</p></div>
+      <div id="effect"><h2>How it affected your round</h2><p id="effect-text"></p></div>
+      <div id="instead">
+        <h2>How a pro played it</h2>
         <label id="paths-label"><span class="small" id="paths-text"></span><select id="paths"></select></label>
         <p id="pro-text"></p><p class="small" id="pro-note"></p>
       </div>
     </div>
   </section>
-  <footer class="small">Not endorsed by Riot Games.</footer>
 </main>
+<footer><div class="wrap">
+  <span class="brand"><svg class="logo" viewBox="0 0 42 32" aria-hidden="true"><path class="stem" pathLength="1" d="M3 16h8"/><path class="bad" pathLength="1" d="M11 16c6 0 4 9 10 9h7"/><path class="end" pathLength="1" d="m33 22 6 6m0-6-6 6"/><path class="good" pathLength="1" d="M11 16c6 0 4-9 10-9h7"/><circle class="dot" cx="36" cy="7" r="3.5"/></svg></span>
+  <a href="how.html">How it works</a>
+  <span>Not endorsed by Riot Games.</span>
+  <a href="https://vibefather.ai/t/single-property-listing-page">Template by VibeFather</a>
+</div></footer>
+<script src="site.js"></script>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -265,19 +362,22 @@ async function uncover() {
   await slide(0, 101);
   if (turn === wipes) $("wipe").hidden = true;
 }
-function card(...lines) { $("card").replaceChildren(...lines); $("card").hidden = false; }
+function card(...lines) { $("card").className = "card"; $("card").replaceChildren(...lines); $("card").hidden = false; }
+function blurb(...lines) { card(...lines); $("card").className = "blurb"; }
+function mistake() { return answer.did && answer.did !== "other" ? `You ${answer.did}.` : ""; }
 function line(tag, text) { const node = document.createElement(tag); node.textContent = text; return node; }
 
 function playMine(from, next) {
   stop(); mode = next; show("mine");
   mine.seek(from); mine.play();
+  if (next === "after" && mistake()) blurb(line("strong", mistake()));
 }
 function decision() {
   stop(); mode = "card"; place("p-trunk", 1);
-  card(line("strong", "This is the decision"),
-       line("span", answer.pro ? `Watch what ${answer.pro.name} did instead` : "Here's what happened next"));
+  blurb(line("strong", mistake() || "This is the decision"),
+       line("span", answer.advice.better_choice || (answer.pro ? `Watch what ${answer.pro.name} did instead` : "Here's what happened next")));
   warmUp();
-  cardTimer = setTimeout(() => answer.pro ? playPro() : playMine(clip.point, "after"), 2200);
+  cardTimer = setTimeout(() => answer.pro ? playPro() : playMine(clip.point, "after"), answer.advice.better_choice ? 7000 : 3500);  // long enough to read the blurb
 }
 function playPro() {
   if (pro) return wipeTo(answer.pro.start, line("strong", "Same spot, different choice"), line("span", `${answer.pro.name}'s path`));
@@ -314,8 +414,9 @@ setInterval(() => {
 function fail(text) { $("error").textContent = text; $("error").hidden = !text; }
 function busy(text) {
   $("pick").classList.toggle("busy", !!text);
+  $("go").disabled = !!text || !chosen;
   for (const button of [$("file"), ...$("deaths").children]) button.disabled = !!text;
-  $("pick-text").textContent = text || "Choose your clip";
+  $("go-text").textContent = text || "Review my death";
 }
 async function loadPro() {
   const wanted = answer.pro;
@@ -371,6 +472,7 @@ async function run(getAnswer, getMine, death, before) {
     draw();
     $("review").classList.remove("loading");
     busy("");
+    if (mistake()) pulse($("stage"));
     playMine(clip.start, "lead");
   } catch (error) {
     if (stale()) return;
@@ -378,20 +480,29 @@ async function run(getAnswer, getMine, death, before) {
     fail(error.message);
   }
 }
+/* One ring, once, when a review is ready and the decision was found. */
+function pulse(node) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  node.animate({ boxShadow: ["0 0 0 0 rgb(53 74 61 / .6)", "0 0 0 16px rgb(53 74 61 / 0)"] }, { duration: 900, easing: "ease-out" });
+}
 function sentence(text) { return text[0].toUpperCase() + text.slice(1) + (/[.!?)]$/.test(text) ? "" : "."); }
 function fill() {
   const p = answer.pro, r = answer.read;
   const spike = { "": "", "not planted": "spike not planted" }[r.spike] ?? `spike on ${r.spike}`;
-  const known = [r.map, r.agent, r.side, spike, r.location && `at ${r.location}`.replace("at on", "on"),
+  const known = [r.map, r.agent, r.side, spike, r.location && r.location !== "other" && `at ${r.location}`.replace("at on", "on"),
     r.allies_alive && r.enemies_alive && `${r.allies_alive}v${r.enemies_alive}`].filter(Boolean).join(", ");
-  $("did").textContent = answer.did === "other" ? "Your choice didn't match a mistake this site knows yet."
+  $("did").textContent = answer.did === "other" ? "This one doesn't match a common mistake."
     : answer.did ? `You ${answer.did}.` : "The AI couldn't tell from this clip.";
   $("read").textContent = known && `${sample ? "" : "The AI saw: "}${known}.`;
   $("why").hidden = !answer.did || answer.reason.startsWith("(");  // "(not written yet)"
   $("reason").textContent = answer.reason;
-  $("see-pro").hidden = !p;
+  const tips = answer.advice;
+  for (const [id, text] of [["knew", tips.you_knew], ["better", tips.better_choice], ["effect", tips.round_effect]]) {
+    $(id).hidden = !text; $(`${id}-text`).textContent = text;
+  }
+  $("see-pro").hidden = $("instead").hidden = !p;  // no match: the review ends with the reason
   $("see-pro").textContent = p && `${p.name}'s path`;
-  $("pro-text").textContent = !p ? sentence(answer.problem) : p.why || (answer.pros.length > 1 ? "" : sentence(p.decision));  // the dropdown already says it
+  $("pro-text").textContent = !p ? "" : p.why || (answer.pros.length > 1 ? "" : sentence(p.decision));  // the dropdown already says it
   $("pro-note").textContent = p ? [`${p.name}${p.agent && ` on ${p.agent}`}, ${p.source}, ${p.players}.`,
     "They were in the same spot as you.",
     p.other_agent && "They played a different agent, so they may have had util you don't."].filter(Boolean).join(" ") : "";
@@ -405,8 +516,32 @@ function close() {
   $("review").hidden = true; $("setup").hidden = false;
 }
 
-$("file").onchange = () => {
-  const file = $("file").files[0];
+/* Picking a clip only previews it here. Nothing is sent until the button is pressed. */
+let chosen = null;
+function pick(file) {
+  const old = $("pick").querySelector("video");
+  if (old) { URL.revokeObjectURL(old.src); old.remove(); }
+  chosen = file; fail(""); busy("");
+  $("pick").classList.toggle("full", !!file);
+  $("pick-name").textContent = file ? file.name : "Drop your clip here";
+  $("pick-note").textContent = file ? "Choose another" : "or choose a video";
+  if (!file) return $("file").value = "";
+  const video = document.createElement("video");
+  video.muted = video.playsInline = true;
+  video.src = URL.createObjectURL(file);
+  video.onloadedmetadata = () => {
+    if (!Number.isFinite(video.duration)) return;
+    const long = Math.round(video.duration);
+    video.currentTime = Math.max(0, video.duration - 1);  // the end, so you can see it's the right death
+    $("pick-note").textContent = `${Math.floor(long / 60)}:${String(long % 60).padStart(2, "0")} long. Choose another`;
+  };
+  video.onerror = () => { if (chosen === file) { pick(null); fail("This browser can't play that file. Try an .mp4."); } };
+  $("pick").append(video);
+}
+$("file").onchange = () => { if ($("file").files[0]) pick($("file").files[0]); };
+for (const name of ["dragenter", "dragleave", "drop"]) $("pick").addEventListener(name, () => $("pick").classList.toggle("over", name === "dragenter"));
+$("go").onclick = () => {
+  const file = chosen;
   if (!file) return;
   sample = false;
   run(async () => {
@@ -419,7 +554,7 @@ $("file").onchange = () => {
 $("both").onclick = () => playMine(clip.start, "lead");
 $("see-pro").onclick = playPro;
 $("see-mine").onclick = () => playMine(clip.point, "after");
-$("back").onclick = () => { if (sample) history.pushState(null, "", demo ? "?demo" : location.pathname); close(); };
+$("back").onclick = () => { if (sample) history.pushState(null, "", demo ? "?demo" : location.pathname); close(); pick(null); };
 $("paths").onchange = choosePath;
 $("point").oninput = () => { clip.point = Number($("point").value); draw(); };
 /* Ready-made deaths, each with its own link (?death=1). ?demo hides the upload and explains the plan. */
@@ -436,12 +571,12 @@ function openDeath() {
 }
 async function samples() {
   $("upload").hidden = demo;
-  $("plan").hidden = $("tour").hidden = !demo;
+  $("tour").hidden = !demo;
   if (demo) {
     $("lead").textContent = "Each example plays up to the decision that led to the death, then shows how a pro played the same spot.";
-    $("samples-title").textContent = "Pick a death";
   }
   deaths = await fetch("demo.json").then(reply => reply.ok ? reply.json() : []).catch(() => []);
+  deaths = deaths.filter(item => item.answer.pros.length);
   $("samples").hidden = !deaths.length;
   $("tour").disabled = !deaths.length;
   $("deaths").replaceChildren(...deaths.map((item, i) => {
